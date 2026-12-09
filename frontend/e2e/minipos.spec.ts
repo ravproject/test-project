@@ -31,10 +31,18 @@ test.describe('MiniPOS E2E Suite (Positive & Negative)', () => {
     await page.goto('/products');
     await page.waitForURL('**/');
 
-    // Logout & Admin login
+    // Logout, toggle show/hide password & manual login with Enter
     await page.getByRole('button', { name: /Keluar/i }).click();
     await page.waitForURL('**/login');
-    await loginAs(page, 'admin');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#username').fill('admin');
+    await page.locator('#password').fill('admin123');
+    await page.locator('button[title*="password"]').click();
+    await expect(page.locator('#password')).toHaveAttribute('type', 'text');
+    await page.locator('button[title*="password"]').click();
+    await expect(page.locator('#password')).toHaveAttribute('type', 'password');
+    await page.locator('#password').press('Enter');
+    await page.waitForURL('**/');
     await expect(page.getByRole('link', { name: 'Kelola Produk' })).toBeVisible();
   });
 
@@ -60,8 +68,16 @@ test.describe('MiniPOS E2E Suite (Positive & Negative)', () => {
     await barcodeInput.press('Enter');
     await expect(page.getByText(/tidak ditemukan/i)).toBeVisible();
 
-    // Positive: add first available product to cart
+    // Positive: search product, add to cart, test +/-/remove, then add again
+    const searchInput = page.getByPlaceholder('Cari nama produk atau SKU...');
+    await searchInput.fill('Topi');
+    await searchInput.fill('');
+
     const addBtn = page.getByRole('button', { name: '+ Tambah ke Keranjang' }).first();
+    await addBtn.click();
+    await expect(page.getByText('Checkout Sekarang')).toBeVisible();
+    await page.getByTitle('Hapus item').first().click();
+    await expect(page.getByText('Keranjang masih kosong')).toBeVisible();
     await addBtn.click();
     await expect(page.getByText('Checkout Sekarang')).toBeVisible();
 
@@ -87,12 +103,14 @@ test.describe('MiniPOS E2E Suite (Positive & Negative)', () => {
     await page.goto('/products');
     await expect(page.getByRole('heading', { name: 'Kelola Produk' })).toBeVisible();
 
-    // Create product
+    // Create product with 2nd variant
     await page.getByRole('button', { name: /Tambah Produk/i }).click();
     const uniqueSku = `E2E-${Date.now().toString().slice(-5)}`;
     const modal = page.locator('div.fixed.inset-0').last();
     await modal.locator('input[type="text"]').first().fill(`Produk E2E ${uniqueSku}`);
     await modal.getByPlaceholder('Scan / ketik kode').first().fill(`BC-${uniqueSku}`);
+    await modal.getByRole('button', { name: '+ Tambah Varian' }).click();
+    await modal.getByRole('button', { name: 'Hapus Varian' }).last().click();
     await modal.getByRole('button', { name: 'Simpan Produk' }).click();
     await expect(page.getByText(`Produk E2E ${uniqueSku}`)).toBeVisible();
 
@@ -126,6 +144,12 @@ test.describe('MiniPOS E2E Suite (Positive & Negative)', () => {
 
     await page.getByRole('button', { name: '+ Buat Sesi Opname Baru' }).click();
     await expect(page.getByText('DRAFT').first()).toBeVisible();
+
+    // Update physicalStock
+    const physInput = page.locator('table input[type="number"]').first();
+    if ((await physInput.count()) > 0) {
+      await physInput.fill('5');
+    }
 
     // Save draft -> AppDialogModal alert
     await page.getByRole('button', { name: 'Simpan Draft' }).first().click();
@@ -167,6 +191,8 @@ test.describe('MiniPOS E2E Suite (Positive & Negative)', () => {
     await page.goto('/logs');
     await expect(page.getByRole('heading', { name: 'Log Perubahan Stok' })).toBeVisible();
     await expect(page.getByRole('columnheader', { name: 'Oleh' })).toBeVisible();
+    await page.getByPlaceholder('Cari produk, SKU, atau catatan...').fill('Penjualan');
+    await page.getByPlaceholder('Cari produk, SKU, atau catatan...').fill('');
     await page.getByRole('button', { name: /Semua Tipe/i }).click();
     await page.getByRole('button', { name: 'OUT (Penjualan)' }).click();
     await page.getByRole('button', { name: /OUT \(Penjualan\)/i }).click();
