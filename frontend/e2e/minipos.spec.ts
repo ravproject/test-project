@@ -47,8 +47,12 @@ test.describe('MiniPOS E2E Suite (Positive & Negative)', () => {
     await page.reload();
     await expect(page.locator('table')).toBeVisible();
 
-    // Switch back to Grid view
+    // Switch back to Grid view & test catalog filters
     await page.getByTitle('Tampilan Kartu').click();
+    await page.getByRole('button', { name: 'Tersedia' }).click();
+    await page.getByRole('button', { name: 'Stok Menipis (≤5)' }).click();
+    await page.getByRole('button', { name: 'Habis' }).click();
+    await page.getByRole('button', { name: 'Semua' }).click();
 
     // Negative: unknown barcode
     const barcodeInput = page.getByPlaceholder('Scan barcode / SKU + Enter');
@@ -92,9 +96,15 @@ test.describe('MiniPOS E2E Suite (Positive & Negative)', () => {
     await modal.getByRole('button', { name: 'Simpan Produk' }).click();
     await expect(page.getByText(`Produk E2E ${uniqueSku}`)).toBeVisible();
 
-    // Filter search
+    // Filter search & BaseSelect (stock status + limit)
     await page.getByPlaceholder('Cari nama produk, SKU, atau barcode...').fill(uniqueSku);
     await expect(page.getByText(`Produk E2E ${uniqueSku}`)).toBeVisible();
+    await page.getByRole('button', { name: /Semua Status Stok/i }).click();
+    await page.getByRole('button', { name: 'Hanya Stok Tersedia' }).click();
+    await page.getByRole('button', { name: /Hanya Stok Tersedia/i }).click();
+    await page.getByRole('button', { name: 'Semua Status Stok' }).click();
+    await page.getByRole('button', { name: /10 \/ hal/i }).click();
+    await page.getByRole('button', { name: '20 / hal' }).click();
 
     // Delete via AppDialogModal
     await page.getByTitle('Hapus Produk').first().click();
@@ -125,9 +135,13 @@ test.describe('MiniPOS E2E Suite (Positive & Negative)', () => {
   test('5. Riwayat Transaksi & Log Stok: filters, receipt modal, and logs table', async ({ page }) => {
     await loginAs(page, 'admin');
 
-    // Orders page
+    // Orders page & filters
     await page.goto('/orders');
     await expect(page.getByRole('heading', { name: 'Riwayat Transaksi' })).toBeVisible();
+    await page.getByRole('button', { name: /Semua Pembayaran/i }).click();
+    await page.getByRole('button', { name: 'CASH' }).click();
+    await page.getByRole('button', { name: /CASH/i }).click();
+    await page.getByRole('button', { name: 'Semua Pembayaran' }).click();
     const printBtn = page.getByTitle('Cetak Struk').first();
     if ((await printBtn.count()) > 0) {
       await printBtn.click();
@@ -135,9 +149,13 @@ test.describe('MiniPOS E2E Suite (Positive & Negative)', () => {
       await page.getByRole('button', { name: 'Tutup' }).click();
     }
 
-    // Logs page
+    // Logs page & filters
     await page.goto('/logs');
     await expect(page.getByRole('heading', { name: 'Log Perubahan Stok' })).toBeVisible();
     await expect(page.getByRole('columnheader', { name: 'Oleh' })).toBeVisible();
+    await page.getByRole('button', { name: /Semua Tipe/i }).click();
+    await page.getByRole('button', { name: 'OUT (Penjualan)' }).click();
+    await page.getByRole('button', { name: /OUT \(Penjualan\)/i }).click();
+    await page.getByRole('button', { name: 'Semua Tipe' }).click();
   });
 });
