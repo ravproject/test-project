@@ -86,15 +86,21 @@
                 <span class="font-medium text-slate-900">{{ product.name }}</span>
               </td>
               <td class="px-4 py-2.5">
-                <select
-                  v-if="product.variants.length > 1"
-                  v-model="selectedVariants[product.id]"
-                  class="px-2 py-1 border border-slate-300 rounded text-xs bg-white"
-                >
-                  <option v-for="v in product.variants" :key="v.id" :value="v.id">
-                    {{ v.name }} ({{ v.sku }})
-                  </option>
-                </select>
+                <div v-if="product.variants.length > 1" class="flex flex-wrap gap-1">
+                  <button
+                    v-for="v in product.variants"
+                    :key="v.id"
+                    @click="selectedVariants[product.id] = v.id"
+                    :class="[
+                      'px-2 py-0.5 text-[11px] rounded border transition',
+                      selectedVariant(product)?.id === v.id
+                        ? 'bg-indigo-50 border-indigo-500 text-indigo-700 font-semibold'
+                        : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50',
+                    ]"
+                  >
+                    {{ v.name }}
+                  </button>
+                </div>
                 <span v-else class="text-xs text-slate-500">
                   {{ product.variants[0]?.sku }}
                   <span v-if="product.variants[0]?.barcode" class="text-slate-400">· {{ product.variants[0]?.barcode }}</span>
