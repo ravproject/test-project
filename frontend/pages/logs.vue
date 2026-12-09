@@ -12,7 +12,7 @@
       </template>
     </PageHeader>
 
-    <div class="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
+    <div class="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-5 gap-3">
       <input
         v-model="filters.search"
         type="text"
@@ -27,6 +27,14 @@
       </select>
       <input v-model="filters.startDate" type="date" class="px-3 py-2 border border-slate-300 rounded-lg text-sm" title="Dari Tanggal" />
       <input v-model="filters.endDate" type="date" class="px-3 py-2 border border-slate-300 rounded-lg text-sm" title="Sampai Tanggal" />
+      <select
+        v-model.number="filters.limit"
+        @change="filters.page = 1"
+        class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+        title="Jumlah data per halaman"
+      >
+        <option v-for="opt in [10, 20, 50, 100]" :key="opt" :value="opt">{{ opt }} / hal</option>
+      </select>
     </div>
 
     <div v-if="pending" class="text-center py-12 text-slate-500">Memuat log perubahan stok...</div>
@@ -94,9 +102,7 @@
         :page="meta.page"
         :total-pages="meta.totalPages"
         :total="meta.total"
-        :limit="filters.limit"
         @change="(p: number) => (filters.page = p)"
-        @change-limit="(l: number) => { filters.limit = l; filters.page = 1; }"
       />
     </div>
   </div>

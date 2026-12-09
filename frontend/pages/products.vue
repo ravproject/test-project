@@ -22,6 +22,14 @@
         <option value="false">Semua Status Stok</option>
         <option value="true">Hanya Stok Tersedia</option>
       </select>
+      <select
+        v-model.number="filters.limit"
+        @change="filters.page = 1"
+        class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+        title="Jumlah data per halaman"
+      >
+        <option v-for="opt in [10, 20, 50, 100]" :key="opt" :value="opt">{{ opt }} / hal</option>
+      </select>
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
@@ -90,9 +98,7 @@
         :page="meta.page"
         :total-pages="meta.totalPages"
         :total="meta.total"
-        :limit="filters.limit"
         @change="(p: number) => (filters.page = p)"
-        @change-limit="(l: number) => { filters.limit = l; filters.page = 1; }"
       />
     </div>
 
