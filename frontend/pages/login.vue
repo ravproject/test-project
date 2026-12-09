@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row bg-slate-50">
+  <div class="min-h-screen lg:fixed lg:inset-0 lg:overflow-hidden flex flex-col lg:flex-row bg-slate-50">
     <!-- Left Panel: Branding & Value Proposition (Desktop) -->
     <div class="hidden lg:flex lg:w-1/2 bg-indigo-950 text-white p-8 xl:p-12 flex-col justify-between relative overflow-hidden">
       <!-- Subtle abstract background accent -->
