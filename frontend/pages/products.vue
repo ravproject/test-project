@@ -146,7 +146,12 @@ const saveProduct = async () => {
       name: form.value.name,
       description: form.value.description,
       images: form.value.imageUrl ? [{ url: form.value.imageUrl, isPrimary: true }] : [],
-      variants: form.value.variants,
+      variants: form.value.variants.map((v: any) => ({
+        ...v,
+        price: Number(v.price) || 0,
+        discountValue: Number(v.discountValue) || 0,
+        stock: Math.max(0, Math.trunc(Number(v.stock) || 0)),
+      })),
     };
     if (editingId.value) {
       await $fetch(`${config.public.apiBase}/api/products/${editingId.value}`, { method: 'PUT', headers: authHeaders.value, body: payload });
