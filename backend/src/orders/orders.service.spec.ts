@@ -12,10 +12,18 @@ describe('OrdersService', () => {
     prisma = {
       order: {
         findMany: vi.fn(),
+        findUnique: vi.fn(),
         create: vi.fn(),
+        update: vi.fn(),
+        delete: vi.fn(),
+      },
+      orderItem: {
+        deleteMany: vi.fn(),
       },
       productVariant: {
         findFirst: vi.fn(),
+        findUnique: vi.fn(),
+        update: vi.fn(),
         updateMany: vi.fn(),
       },
       stockMovement: {
@@ -82,5 +90,77 @@ describe('OrdersService', () => {
         }),
       }),
     );
+  });
+
+  it('findAll applies search, paymentMethod, and date filters', async () => {
+    prisma.order.findMany.mockResolvedValue([]);
+    await service.findAll({
+      search: 'ORD-1',
+      paymentMethod: 'CASH',
+      startDate: '2026-12-01',
+      endDate: '2026-12-09',
+    });
+    expect(prisma.order.findMany).toHaveBeenCalledTimes(1);
+  });
+
+  it('update restores old stock, deducts new stock, and updates order', async () => {
+    prisma.order.findUnique.mockResolvedValue({
+      id: 'o1',
+      orderNumber: 'ORD-1',
+      paymentMethod: 'CASH',
+      items: [{ variantId: 'v1', quantity: 2 }],
+    });
+    prisma.productVariant.update.mockResolvedValue({ id: 'v1', stock: 10 });
+    prisma.productVariant.findUnique
+      .mockResolvedValueOnce({ id: 'v1', sku: 'SKU-1', price: 10000, discountType: 'NONE', discountValue: 0, stock: 10 })
+      .mockResolvedValueOnce({ id: 'v1', stock: 7 });
+    prisma.productVariant.updateMany.mockResolvedValue({ count: 1 });
+    prisma.order.update.mockResolvedValue({ id: 'o1', orderNumber: 'ORD-1', totalAmount: 30000 });
+
+    const res = await service.update('o1', {
+      paymentMethod: 'DEBIT',
+      items: [{ variantId: 'v1', quantity: 3 }],
+    });
+    expect(res.totalAmount).toBe(30000);
+    expect(prisma.stockMovement.create).toHaveBeenCalledTimes(2);
+  });
+
+  it('update throws BadRequestException when items empty or NotFoundException when missing', async () => {
+    await expect(service.update('o1', { items: [] })).rejects.toThrow(BadRequestException);
+    prisma.order.findUnique.mockResolvedValue(null);
+    await expect(service.update('missing', { items: [{ variantId: 'v1', quantity: 1 }] })).rejects.toThrow(NotFoundException);
+  });
+
+  it('update throws NotFoundException when variant missing or BadRequestException when stock insufficient', async () => {
+    prisma.order.findUnique.mockResolvedValue({
+      id: 'o1',
+      orderNumber: 'ORD-1',
+      paymentMethod: 'CASH',
+      items: [],
+    });
+    prisma.productVariant.findUnique.mockResolvedValueOnce(null);
+    await expect(service.update('o1', { items: [{ variantId: 'missing', quantity: 1 }] })).rejects.toThrow(NotFoundException);
+
+    prisma.productVariant.findUnique.mockResolvedValueOnce({ id: 'v1', sku: 'SKU-1', stock: 0 });
+    prisma.productVariant.updateMany.mockResolvedValueOnce({ count: 0 });
+    await expect(service.update('o1', { items: [{ variantId: 'v1', quantity: 5 }] })).rejects.toThrow(BadRequestException);
+  });
+
+  it('remove restores stock and deletes order', async () => {
+    prisma.order.findUnique.mockResolvedValue({
+      id: 'o1',
+      orderNumber: 'ORD-1',
+      items: [{ variantId: 'v1', quantity: 2 }],
+    });
+    prisma.productVariant.update.mockResolvedValue({ id: 'v1', stock: 12 });
+
+    const res = await service.remove('o1');
+    expect(res.success).toBe(true);
+    expect(prisma.order.delete).toHaveBeenCalledWith({ where: { id: 'o1' } });
+  });
+
+  it('remove throws NotFoundException when order missing', async () => {
+    prisma.order.findUnique.mockResolvedValue(null);
+    await expect(service.remove('missing')).rejects.toThrow(NotFoundException);
   });
 });

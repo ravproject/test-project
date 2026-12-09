@@ -31,6 +31,7 @@ erDiagram
         uuid id PK
         uuid product_id FK
         string sku UK
+        string barcode UK
         string name "e.g. Merah - L, atau Default"
         decimal price
         string discount_type "NONE | PERCENTAGE | FIXED"
@@ -81,6 +82,7 @@ erDiagram
     STOCK_OPNAMES {
         uuid id PK
         string opname_number UK
+        timestamp opname_date
         string status "DRAFT | COMPLETED"
         uuid created_by
         timestamp completed_at

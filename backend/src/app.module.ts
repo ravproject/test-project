@@ -7,6 +7,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { ProductsModule } from './products/products.module';
 import { OrdersModule } from './orders/orders.module';
 import { StockOpnameModule } from './stock-opname/stock-opname.module';
+import { StockMovementsModule } from './stock-movements/stock-movements.module';
 import { AuthModule } from './auth/auth.module';
 
 @Module({
@@ -17,6 +18,7 @@ import { AuthModule } from './auth/auth.module';
     ProductsModule,
     OrdersModule,
     StockOpnameModule,
+    StockMovementsModule,
   ],
   controllers: [AppController],
   providers: [

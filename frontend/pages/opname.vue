@@ -5,13 +5,21 @@
         <h1 class="text-2xl font-bold text-slate-900">Stock Opname</h1>
         <p class="text-sm text-slate-500">Rekonsiliasi stok sistem dengan stok fisik gudang.</p>
       </div>
-      <button
-        @click="createOpname"
-        :disabled="creating"
-        class="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 disabled:bg-slate-400 transition"
-      >
-        {{ creating ? 'Membuat...' : '+ Buat Sesi Opname Baru' }}
-      </button>
+      <div class="flex flex-wrap items-center gap-2">
+        <input
+          v-model="newOpnameDate"
+          type="date"
+          class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm"
+          title="Tanggal Opname"
+        />
+        <button
+          @click="createOpname"
+          :disabled="creating"
+          class="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 disabled:bg-slate-400 transition"
+        >
+          {{ creating ? 'Membuat...' : '+ Buat Sesi Opname Baru' }}
+        </button>
+      </div>
     </div>
 
     <div v-if="!opnames?.length" class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-500">
@@ -30,9 +38,25 @@
           >
             {{ op.status }}
           </span>
+          <div class="text-xs text-slate-500 mt-1">
+            Tanggal Opname: {{ new Date(op.opnameDate || op.createdAt).toLocaleDateString('id-ID', { dateStyle: 'medium' }) }}
+          </div>
         </div>
 
-        <div v-if="op.status === 'DRAFT'" class="flex gap-2">
+        <div v-if="op.status === 'DRAFT'" class="flex flex-wrap items-center gap-2">
+          <input
+            type="date"
+            :value="(op.opnameDate || op.createdAt).slice(0, 10)"
+            @change="(e: any) => updateOpnameDate(op.id, e.target.value)"
+            class="px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs"
+            title="Ubah Tanggal Opname"
+          />
+          <button
+            @click="deleteOpname(op.id)"
+            class="px-3 py-1.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold rounded-lg hover:bg-rose-100"
+          >
+            Hapus
+          </button>
           <button
             @click="saveDraft(op)"
             class="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
@@ -110,6 +134,7 @@ const config = useRuntimeConfig();
 const tokenCookie = useCookie<string | null>('auth_token');
 const authHeaders = computed(() => (tokenCookie.value ? { Authorization: `Bearer ${tokenCookie.value}` } : {}));
 const creating = ref(false);
+const newOpnameDate = ref(new Date().toISOString().slice(0, 10));
 
 const { data: opnames, refresh } = await useFetch<any[]>(() => `${config.public.apiBase}/api/stock-opnames`, {
   headers: authHeaders,
@@ -118,11 +143,33 @@ const { data: opnames, refresh } = await useFetch<any[]>(() => `${config.public.
 const createOpname = async () => {
   creating.value = true;
   try {
-    await $fetch(`${config.public.apiBase}/api/stock-opnames`, { method: 'POST', headers: authHeaders.value, body: {} });
+    await $fetch(`${config.public.apiBase}/api/stock-opnames`, {
+      method: 'POST',
+      headers: authHeaders.value,
+      body: { opnameDate: newOpnameDate.value },
+    });
     await refresh();
   } finally {
     creating.value = false;
   }
+};
+
+const updateOpnameDate = async (id: string, opnameDate: string) => {
+  await $fetch(`${config.public.apiBase}/api/stock-opnames/${id}`, {
+    method: 'PUT',
+    headers: authHeaders.value,
+    body: { opnameDate },
+  });
+  await refresh();
+};
+
+const deleteOpname = async (id: string) => {
+  if (!confirm('Yakin ingin menghapus sesi opname DRAFT ini?')) return;
+  await $fetch(`${config.public.apiBase}/api/stock-opnames/${id}`, {
+    method: 'DELETE',
+    headers: authHeaders.value,
+  });
+  await refresh();
 };
 
 const saveDraft = async (op: any) => {

@@ -46,3 +46,4 @@ Dokumen ini berisi aturan wajib penulisan kode (*coding rules*) untuk seluruh de
   - Perubahan endpoint, modul, atau tech stack → update `docs/ARCHITECTURE.md`
   - Perubahan fitur atau alur bisnis → update `docs/PRD.md`
   - Perubahan autentikasi, RBAC, validasi, atau keamanan → update `docs/SECURITY.md`
+- **Minimal Test Coverage 95% (FE & BE)**: Setiap ada penambahan fitur atau perubahan kode, wajib menjalankan pengecekan coverage (`npx vitest run --coverage`) di **Frontend** dan **Backend**, dengan target minimal **95%** sebelum commit/push.

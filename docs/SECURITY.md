@@ -63,3 +63,4 @@ Dokumen ini mengatur standar keamanan yang wajib diterapkan pada pengembangan ap
 - **Auth & RBAC**: `JwtAuthGuard` (verifikasi HS256 dengan `crypto.timingSafeEqual`) dan `RolesGuard` aktif pada `ProductsController`, `OrdersController`, dan `StockOpnameController`. Password user demo (`admin`, `staff`) di-hash saat startup menggunakan `crypto.scryptSync` + salt.
 - **Validasi Input**: Menggunakan `class-validator` + `class-transformer` melalui `ValidationPipe` global (`whitelist: true`, `forbidNonWhitelisted: true`, `transform: true`).
 - **Status Fitur Keamanan Lanjutan**: Refresh token `HttpOnly` cookie, sanitasi HTML untuk deskripsi produk, dan upload file S3/MinIO (saat ini hanya URL string) tercatat sebagai pengembangan lanjutan.
+- **Upload Gambar Produk**: `POST /api/products/upload` memvalidasi MIME type (`image/jpeg`, `image/png`, `image/webp`, `image/gif`), batas ukuran file 5MB, dan rename file menggunakan `crypto.randomUUID()`.

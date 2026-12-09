@@ -56,3 +56,8 @@ flowchart LR
 - **Endpoint Tambahan**: `GET /api/orders` untuk riwayat transaksi, serta `GET /` untuk health check.
 - **Frontend Stack Aktual**: Menggunakan Nuxt 4, Vue 3, Tailwind CSS, `shadcn-nuxt`, `reka-ui`, dan `lucide-vue-next`, dengan state `ref()` dan `useCookie()`. (`@nuxt/image`, `Pinia`, `Zod`/`VeeValidate`, dan `S3/MinIO` belum digunakan pada versi saat ini).
 - **Concurrency Control**: Pengurangan stok pada `OrdersService.create` menggunakan *atomic conditional update* (`updateMany` dengan `stock: { gte: item.quantity }`) di dalam `prisma.$transaction`.
+- **Endpoint & Modul Baru**:
+  - `POST /api/products/upload`: Upload gambar produk (Multer disk storage ke `./uploads/` dengan static serving `/uploads/`).
+  - `PUT /api/orders/:id` & `DELETE /api/orders/:id`: Edit dan hapus transaksi dengan sinkronisasi stok atomik + `StockMovement`.
+  - `PUT /api/stock-opnames/:id` & `DELETE /api/stock-opnames/:id`: Edit tanggal dan hapus sesi opname `DRAFT`.
+  - `StockMovementsModule` (`GET /api/stock-movements`): Query log perubahan stok dengan filter tipe, pencarian, dan tanggal.

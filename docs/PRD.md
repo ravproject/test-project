@@ -75,3 +75,9 @@ Sistem manajemen produk dan inventaris yang memungkinkan admin/staf mengelola ka
 - **Riwayat Transaksi & Pembayaran**: Tersedia halaman `/orders` (`GET /api/orders`) serta pilihan `paymentMethod` (`CASH`, `DEBIT`, `ONLINE`, `LAINNYA`) saat checkout.
 - **Cetak Struk Thermal**: Halaman kasir (`/`) menyediakan modal struk thermal 58mm dengan dukungan `@media print`.
 - **Status Fitur Opsional / Future**: Upload file ke S3/MinIO (saat ini menggunakan input URL gambar), Kategori Produk, Periode Diskon (`discount_start_at`/`discount_end_at`), Sorting katalog, dan Pagination UI tercatat sebagai pengembangan lanjutan.
+- **Pembaruan Fitur POS & Inventaris**:
+  - **Riwayat Transaksi (`/orders`)**: Mendukung filter (No. Order, metode pembayaran, rentang tanggal), cetak struk thermal 58mm, edit transaksi (sinkronisasi stok otomatis), dan hapus transaksi (pengembalian stok).
+  - **Upload Gambar Produk**: `POST /api/products/upload` untuk upload file gambar lokal (`/uploads/`) dengan preview di modal produk.
+  - **Barcode & Tampilan Katalog**: Mendukung kode `barcode` per varian, scan barcode/SKU di kasir (`/`), serta tombol switch tampilan **Grid (Kartu)** vs **List**.
+  - **Stock Opname (`/opname`)**: Mendukung tanggal opname (`opnameDate`), edit tanggal, dan hapus opname berstatus `DRAFT`.
+  - **Log Perubahan Stok (`/logs`)**: Halaman rekam jejak `stock_movements` (`GET /api/stock-movements`) dengan filter tipe, pencarian, dan tanggal.

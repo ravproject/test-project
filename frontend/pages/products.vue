@@ -93,7 +93,7 @@ const form = ref({
   name: '',
   description: '',
   imageUrl: '',
-  variants: [{ sku: '', name: 'Default', price: 0, discountType: 'NONE', discountValue: 0, stock: 0 }],
+  variants: [{ sku: '', barcode: '', name: 'Default', price: 0, discountType: 'NONE', discountValue: 0, stock: 0 }],
 });
 
 const openCreateModal = () => {
@@ -102,7 +102,7 @@ const openCreateModal = () => {
     name: '',
     description: '',
     imageUrl: '',
-    variants: [{ sku: `SKU-${Date.now().toString().slice(-4)}`, name: 'Default', price: 10000, discountType: 'NONE', discountValue: 0, stock: 10 }],
+    variants: [{ sku: `SKU-${Date.now().toString().slice(-4)}`, barcode: '', name: 'Default', price: 10000, discountType: 'NONE', discountValue: 0, stock: 10 }],
   };
   showModal.value = true;
 };
@@ -115,6 +115,7 @@ const openEditModal = (p: any) => {
     imageUrl: p.images?.[0]?.url || '',
     variants: p.variants.map((v: any) => ({
       sku: v.sku,
+      barcode: v.barcode || '',
       name: v.name,
       price: v.price,
       discountType: v.discountType,
@@ -128,6 +129,7 @@ const openEditModal = (p: any) => {
 const addVariant = () => {
   form.value.variants.push({
     sku: `SKU-${Date.now().toString().slice(-4)}`,
+    barcode: '',
     name: '',
     price: 0,
     discountType: 'NONE',

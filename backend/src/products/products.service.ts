@@ -28,8 +28,9 @@ export class ProductsService {
 
     if (query.search) {
       where.OR = [
-        { name: { contains: query.search } },
-        { variants: { some: { sku: { contains: query.search } } } },
+        { name: { contains: query.search, mode: 'insensitive' } },
+        { variants: { some: { sku: { contains: query.search, mode: 'insensitive' } } } },
+        { variants: { some: { barcode: { contains: query.search, mode: 'insensitive' } } } },
       ];
     }
 
@@ -82,6 +83,7 @@ export class ProductsService {
           variants: {
             create: dto.variants.map((v) => ({
               sku: v.sku,
+              barcode: v.barcode || null,
               name: v.name || 'Default',
               price: v.price,
               discountType: v.discountType || 'NONE',
@@ -136,6 +138,7 @@ export class ProductsService {
             where: { sku: v.sku },
             update: {
               name: v.name || 'Default',
+              barcode: v.barcode || null,
               price: v.price,
               discountType: v.discountType || 'NONE',
               discountValue: v.discountValue || 0,
@@ -145,6 +148,7 @@ export class ProductsService {
             create: {
               productId: id,
               sku: v.sku,
+              barcode: v.barcode || null,
               name: v.name || 'Default',
               price: v.price,
               discountType: v.discountType || 'NONE',

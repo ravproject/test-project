@@ -1,0 +1,113 @@
+<template>
+  <div class="space-y-6">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">Log Perubahan Stok</h1>
+        <p class="text-sm text-slate-500">Rekam jejak penambahan, penjualan, edit transaksi, dan penyesuaian opname.</p>
+      </div>
+      <button
+        @click="refresh()"
+        class="px-3 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-50"
+      >
+        Refresh
+      </button>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
+      <input
+        v-model="filters.search"
+        type="text"
+        placeholder="Cari produk, SKU, atau catatan..."
+        class="px-3 py-2 border border-slate-300 rounded-lg text-sm"
+      />
+      <select v-model="filters.type" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+        <option value="">Semua Tipe</option>
+        <option value="IN">IN (Masuk / Retur)</option>
+        <option value="OUT">OUT (Penjualan)</option>
+        <option value="OPNAME_ADJUSTMENT">OPNAME_ADJUSTMENT</option>
+      </select>
+      <input v-model="filters.startDate" type="date" class="px-3 py-2 border border-slate-300 rounded-lg text-sm" title="Dari Tanggal" />
+      <input v-model="filters.endDate" type="date" class="px-3 py-2 border border-slate-300 rounded-lg text-sm" title="Sampai Tanggal" />
+    </div>
+
+    <div v-if="pending" class="text-center py-12 text-slate-500">Memuat log perubahan stok...</div>
+    <div v-else-if="!logs.length" class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-500">
+      Belum ada log perubahan stok.
+    </div>
+
+    <div v-else class="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+          <tr>
+            <th class="px-4 py-3 font-semibold">Waktu</th>
+            <th class="px-4 py-3 font-semibold">Produk / Varian</th>
+            <th class="px-4 py-3 font-semibold">Tipe</th>
+            <th class="px-4 py-3 font-semibold text-right">Perubahan</th>
+            <th class="px-4 py-3 font-semibold text-right">Stok Akhir</th>
+            <th class="px-4 py-3 font-semibold">Catatan</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr v-for="log in logs" :key="log.id" class="hover:bg-slate-50">
+            <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">
+              {{ new Date(log.createdAt).toLocaleString('id-ID') }}
+            </td>
+            <td class="px-4 py-3">
+              <div class="font-medium text-slate-900">{{ log.variant?.product?.name || '-' }}</div>
+              <div class="text-xs text-slate-500">{{ log.variant?.name }} ({{ log.variant?.sku }})</div>
+            </td>
+            <td class="px-4 py-3">
+              <span
+                :class="[
+                  'px-2 py-0.5 text-[11px] font-semibold rounded-full',
+                  log.type === 'IN'
+                    ? 'bg-emerald-100 text-emerald-700'
+                    : log.type === 'OUT'
+                      ? 'bg-rose-100 text-rose-700'
+                      : 'bg-amber-100 text-amber-700',
+                ]"
+              >
+                {{ log.type }}
+              </span>
+            </td>
+            <td
+              :class="[
+                'px-4 py-3 text-right font-semibold',
+                log.quantityChange > 0 ? 'text-emerald-600' : 'text-rose-600',
+              ]"
+            >
+              {{ log.quantityChange > 0 ? `+${log.quantityChange}` : log.quantityChange }}
+            </td>
+            <td class="px-4 py-3 text-right font-medium text-slate-900">
+              {{ log.stockAfter }}
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-600">
+              {{ log.notes || '-' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+const config = useRuntimeConfig();
+const tokenCookie = useCookie<string | null>('auth_token');
+const authHeaders = computed(() => (tokenCookie.value ? { Authorization: `Bearer ${tokenCookie.value}` } : {}));
+
+const filters = ref({
+  search: '',
+  type: '',
+  startDate: '',
+  endDate: '',
+});
+
+const { data, pending, refresh } = await useFetch<any>(() => `${config.public.apiBase}/api/stock-movements`, {
+  headers: authHeaders,
+  query: filters,
+  watch: [filters],
+});
+
+const logs = computed(() => data.value?.data || []);
+</script>

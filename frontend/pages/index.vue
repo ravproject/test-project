@@ -4,14 +4,42 @@
     <div class="lg:col-span-3 space-y-4">
       <div class="flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-center">
         <h1 class="text-2xl font-bold text-slate-900">Katalog Produk</h1>
-        <div class="relative w-full sm:w-72">
-          <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            v-model="search"
-            type="text"
-            placeholder="Cari nama produk atau SKU..."
-            class="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-          />
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div class="relative flex-1 sm:w-56">
+            <Barcode class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              v-model="barcodeInput"
+              @keydown.enter.prevent="handleBarcodeScan"
+              type="text"
+              placeholder="Scan barcode / SKU + Enter"
+              class="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+            />
+          </div>
+          <div class="relative flex-1 sm:w-56">
+            <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              v-model="search"
+              type="text"
+              placeholder="Cari nama produk / SKU..."
+              class="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+            />
+          </div>
+          <div class="flex items-center bg-white border border-slate-300 rounded-lg p-0.5">
+            <button
+              @click="viewMode = 'grid'"
+              :class="['p-1.5 rounded-md transition', viewMode === 'grid' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-700']"
+              title="Tampilan Kartu"
+            >
+              <LayoutGrid class="w-4 h-4" />
+            </button>
+            <button
+              @click="viewMode = 'list'"
+              :class="['p-1.5 rounded-md transition', viewMode === 'list' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-700']"
+              title="Tampilan Daftar"
+            >
+              <List class="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -36,6 +64,64 @@
         Tidak ada produk yang sesuai filter.
       </div>
 
+      <div v-else-if="viewMode === 'list'" class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+            <tr>
+              <th class="px-4 py-2.5 font-semibold">Produk</th>
+              <th class="px-4 py-2.5 font-semibold">Varian / SKU</th>
+              <th class="px-4 py-2.5 font-semibold">Harga</th>
+              <th class="px-4 py-2.5 font-semibold">Stok</th>
+              <th class="px-4 py-2.5 font-semibold text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr v-for="product in filteredProducts" :key="product.id" class="hover:bg-slate-50">
+              <td class="px-4 py-2.5 flex items-center gap-3">
+                <img
+                  :src="resolveImageUrl(product.images?.[0]?.url)"
+                  :alt="product.name"
+                  class="w-10 h-10 rounded-lg object-cover bg-slate-100 shrink-0"
+                />
+                <span class="font-medium text-slate-900">{{ product.name }}</span>
+              </td>
+              <td class="px-4 py-2.5">
+                <select
+                  v-if="product.variants.length > 1"
+                  v-model="selectedVariants[product.id]"
+                  class="px-2 py-1 border border-slate-300 rounded text-xs bg-white"
+                >
+                  <option v-for="v in product.variants" :key="v.id" :value="v.id">
+                    {{ v.name }} ({{ v.sku }})
+                  </option>
+                </select>
+                <span v-else class="text-xs text-slate-500">
+                  {{ product.variants[0]?.sku }}
+                  <span v-if="product.variants[0]?.barcode" class="text-slate-400">· {{ product.variants[0]?.barcode }}</span>
+                </span>
+              </td>
+              <td class="px-4 py-2.5 font-semibold text-slate-900">
+                {{ formatRp(activeVariant(product)?.finalPrice || 0) }}
+              </td>
+              <td class="px-4 py-2.5 text-xs">
+                <span :class="(activeVariant(product)?.stock || 0) > 0 ? 'text-emerald-600 font-medium' : 'text-rose-600 font-medium'">
+                  {{ activeVariant(product)?.stock || 0 }}
+                </span>
+              </td>
+              <td class="px-4 py-2.5 text-right">
+                <button
+                  @click="addToCart(product)"
+                  :disabled="!activeVariant(product) || activeVariant(product).stock <= 0"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400"
+                >
+                  + Keranjang
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
       <div v-else class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         <div
           v-for="product in filteredProducts"
@@ -44,7 +130,7 @@
         >
           <div class="aspect-[4/3] bg-slate-100 relative overflow-hidden">
             <img
-              :src="product.images?.[0]?.url || 'https://placehold.co/600x400?text=No+Image'"
+              :src="resolveImageUrl(product.images?.[0]?.url)"
               :alt="product.name"
               class="w-full h-full object-cover"
             />
@@ -139,6 +225,7 @@
     </div>
 
     <!-- Modal Struk Pembelian (POS Thermal 58mm) -->
+    <Teleport to="body">
     <div
       v-if="lastOrder"
       id="pos-receipt-overlay"
@@ -216,11 +303,12 @@
         </div>
       </div>
     </div>
+    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Search } from 'lucide-vue-next';
+import { Barcode, LayoutGrid, List, Search } from 'lucide-vue-next';
 import { formatRp } from '~/utils/pricing';
 import { addItemToCart, updateCartQty, calculateCartTotal, type CartItem } from '~/utils/cart';
 
@@ -229,6 +317,45 @@ const tokenCookie = useCookie<string | null>('auth_token');
 const authHeaders = computed(() => (tokenCookie.value ? { Authorization: `Bearer ${tokenCookie.value}` } : {}));
 const userCookie = useCookie<{ username: string; role: string } | null>('auth_user');
 const search = ref('');
+const barcodeInput = ref('');
+const viewMode = ref<'grid' | 'list'>('grid');
+
+const resolveImageUrl = (url?: string) => {
+  if (!url) return 'https://placehold.co/600x400?text=No+Image';
+  return url.startsWith('http') ? url : `${config.public.apiBase}${url}`;
+};
+
+const handleBarcodeScan = () => {
+  const code = barcodeInput.value.trim().toLowerCase();
+  if (!code) return;
+  for (const product of products.value) {
+    const match = product.variants?.find(
+      (v: any) => v.barcode?.toLowerCase() === code || v.sku?.toLowerCase() === code,
+    );
+    if (match) {
+      if (match.stock <= 0) {
+        message.value = `Stok ${product.name} (${match.sku}) habis`;
+        isError.value = true;
+      } else {
+        cart.value = addItemToCart(cart.value, {
+          variantId: match.id,
+          productName: product.name,
+          variantName: match.name,
+          sku: match.sku,
+          finalPrice: match.finalPrice,
+          stock: match.stock,
+        });
+        message.value = `${product.name} ditambahkan ke keranjang`;
+        isError.value = false;
+      }
+      barcodeInput.value = '';
+      return;
+    }
+  }
+  message.value = `Barcode / SKU "${barcodeInput.value}" tidak ditemukan`;
+  isError.value = true;
+  barcodeInput.value = '';
+};
 const stockFilter = ref<'ALL' | 'AVAILABLE' | 'LOW' | 'OUT'>('ALL');
 const stockFilters = [
   { label: 'Semua', value: 'ALL' as const },
