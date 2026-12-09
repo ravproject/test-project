@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Req, UseGuards } from '@nestjs/common';
 import { StockOpnameService } from './stock-opname.service';
 import { CreateStockOpnameDto, UpdateOpnameItemsDto, UpdateStockOpnameDto } from './dto/stock-opname.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -37,7 +37,7 @@ export class StockOpnameController {
   }
 
   @Post(':id/finalize')
-  finalize(@Param('id') id: string) {
-    return this.stockOpnameService.finalize(id);
+  finalize(@Param('id') id: string, @Req() req: any) {
+    return this.stockOpnameService.finalize(id, req.user?.sub);
   }
 }

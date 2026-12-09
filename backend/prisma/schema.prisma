@@ -95,6 +95,7 @@ model StockMovement {
   stockAfter     Int      @map("stock_after")
   referenceId    String?  @map("reference_id")
   notes          String?
+  createdBy      String?  @map("created_by")
   createdAt      DateTime @default(now()) @map("created_at")
 
   variant ProductVariant @relation(fields: [variantId], references: [id])

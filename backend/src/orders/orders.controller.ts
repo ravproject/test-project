@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { OrdersService } from './orders.service';
 import { CreateOrderDto } from './dto/order.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -22,17 +22,17 @@ export class OrdersController {
   }
 
   @Post()
-  create(@Body() dto: CreateOrderDto) {
-    return this.ordersService.create(dto);
+  create(@Body() dto: CreateOrderDto, @Req() req: any) {
+    return this.ordersService.create(dto, req.user?.sub);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() dto: CreateOrderDto) {
-    return this.ordersService.update(id, dto);
+  update(@Param('id') id: string, @Body() dto: CreateOrderDto, @Req() req: any) {
+    return this.ordersService.update(id, dto, req.user?.sub);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.ordersService.remove(id);
+  remove(@Param('id') id: string, @Req() req: any) {
+    return this.ordersService.remove(id, req.user?.sub);
   }
 }

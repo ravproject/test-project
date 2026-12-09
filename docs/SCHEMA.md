@@ -76,6 +76,7 @@ erDiagram
         int stock_after
         string reference_id "order_id atau opname_id"
         string notes
+        string created_by
         timestamp created_at
     }
 

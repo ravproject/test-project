@@ -43,6 +43,7 @@
             <th class="px-4 py-3 font-semibold">Tipe</th>
             <th class="px-4 py-3 font-semibold text-right">Perubahan</th>
             <th class="px-4 py-3 font-semibold text-right">Stok Akhir</th>
+            <th class="px-4 py-3 font-semibold">Oleh</th>
             <th class="px-4 py-3 font-semibold">Catatan</th>
           </tr>
         </thead>
@@ -79,6 +80,9 @@
             </td>
             <td class="px-4 py-3 text-right font-medium text-slate-900">
               {{ log.stockAfter }}
+            </td>
+            <td class="px-4 py-3 text-xs font-medium text-slate-700">
+              {{ log.createdBy || 'System' }}
             </td>
             <td class="px-4 py-3 text-xs text-slate-600">
               {{ log.notes || '-' }}
