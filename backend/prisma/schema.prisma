@@ -19,6 +19,8 @@ model Product {
   images      ProductImage[]
 
   @@index([name])
+  @@index([isActive, deletedAt])
+  @@index([createdAt])
   @@map("products")
 }
 
@@ -68,6 +70,8 @@ model Order {
   createdAt   DateTime    @default(now()) @map("created_at")
   items       OrderItem[]
 
+  @@index([paymentMethod])
+  @@index([createdAt])
   @@map("orders")
 }
 
@@ -101,6 +105,8 @@ model StockMovement {
   variant ProductVariant @relation(fields: [variantId], references: [id])
 
   @@index([variantId])
+  @@index([type])
+  @@index([createdAt])
   @@map("stock_movements")
 }
 
@@ -115,6 +121,8 @@ model StockOpname {
   items        StockOpnameItem[]
 
   @@index([createdBy])
+  @@index([status])
+  @@index([opnameDate])
   @@map("stock_opnames")
 }
 
