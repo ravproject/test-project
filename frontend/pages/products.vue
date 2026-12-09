@@ -11,6 +11,29 @@
       </template>
     </PageHeader>
 
+    <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row gap-3">
+      <input
+        v-model="filters.search"
+        type="text"
+        placeholder="Cari nama produk, SKU, atau barcode..."
+        class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm"
+      />
+      <BaseSelect
+        v-model="filters.inStockOnly"
+        :options="[
+          { label: 'Semua Status Stok', value: 'false' },
+          { label: 'Hanya Stok Tersedia', value: 'true' },
+        ]"
+        class="sm:w-48"
+      />
+      <BaseSelect
+        v-model="filters.limit"
+        :options="[10, 20, 50, 100].map((n) => ({ label: `${n} / hal`, value: n }))"
+        @change="filters.page = 1"
+        class="sm:w-32"
+      />
+    </div>
+
     <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
       <table class="w-full text-left text-sm">
         <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
@@ -73,6 +96,12 @@
           </tr>
         </tbody>
       </table>
+      <TablePagination
+        :page="meta.page"
+        :total-pages="meta.totalPages"
+        :total="meta.total"
+        @change="(p: number) => (filters.page = p)"
+      />
     </div>
 
     <ProductFormModal
@@ -80,6 +109,7 @@
       :editing-id="editingId"
       :saving="saving"
       :form="form"
+      :errors="formErrors"
       @close="showModal = false"
       @save="saveProduct"
       @add-variant="addVariant"
@@ -95,14 +125,32 @@ const config = useRuntimeConfig();
 const tokenCookie = useCookie<string | null>('auth_token');
 const { showConfirm, showAlert } = useDialog();
 const authHeaders = computed(() => (tokenCookie.value ? { Authorization: `Bearer ${tokenCookie.value}` } : {}));
+const filters = ref({
+  search: '',
+  inStockOnly: 'false',
+  page: 1,
+  limit: 10,
+});
+
+watch(
+  () => [filters.value.search, filters.value.inStockOnly],
+  () => {
+    filters.value.page = 1;
+  },
+);
+
 const { data, refresh } = await useFetch<any>(() => `${config.public.apiBase}/api/products`, {
   headers: authHeaders,
+  query: filters,
+  watch: [filters],
 });
 const products = computed(() => data.value?.data || []);
+const meta = computed(() => data.value?.meta || { page: 1, totalPages: 1, total: 0 });
 
 const showModal = ref(false);
 const editingId = ref<string | null>(null);
 const saving = ref(false);
+const formErrors = ref<{ name?: string; variants?: Record<number, { sku?: string }> }>({});
 
 const form = ref({
   name: '',
@@ -113,6 +161,7 @@ const form = ref({
 
 const openCreateModal = () => {
   editingId.value = null;
+  formErrors.value = {};
   form.value = {
     name: '',
     description: '',
@@ -124,6 +173,7 @@ const openCreateModal = () => {
 
 const openEditModal = (p: any) => {
   editingId.value = p.id;
+  formErrors.value = {};
   form.value = {
     name: p.name,
     description: p.description || '',
@@ -154,6 +204,22 @@ const addVariant = () => {
 };
 
 const saveProduct = async () => {
+  const nextErrors: { name?: string; variants?: Record<number, { sku?: string }> } = {};
+  if (!form.value.name.trim()) {
+    nextErrors.name = 'Nama Produk wajib diisi.';
+  }
+  const variantErrors: Record<number, { sku?: string }> = {};
+  form.value.variants.forEach((v: any, idx: number) => {
+    if (!v.sku?.trim()) {
+      variantErrors[idx] = { sku: 'SKU wajib diisi.' };
+    }
+  });
+  if (Object.keys(variantErrors).length > 0) {
+    nextErrors.variants = variantErrors;
+  }
+  formErrors.value = nextErrors;
+  if (nextErrors.name || nextErrors.variants) return;
+
   saving.value = true;
   try {
     const payload = {

@@ -1,7 +1,8 @@
 <template>
   <Teleport to="body">
     <div v-if="show" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden shadow-xl flex flex-col">
+      <div class="overflow-y-auto p-6 space-y-4">
       <div class="flex justify-between items-center border-b border-slate-100 pb-3">
         <h2 class="text-lg font-bold">{{ editingId ? 'Edit Produk' : 'Tambah Produk Baru' }}</h2>
         <button @click="$emit('close')" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
@@ -10,7 +11,12 @@
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Produk *</label>
-          <input v-model="form.name" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          <input
+            v-model="form.name"
+            type="text"
+            :class="['w-full px-3 py-2 border rounded-lg text-sm', errors?.name ? 'border-rose-500 focus:ring-rose-500' : 'border-slate-300']"
+          />
+          <p v-if="errors?.name" class="text-xs text-rose-600 mt-1">{{ errors.name }}</p>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi</label>
@@ -18,18 +24,46 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Gambar Produk</label>
-          <div class="flex items-center gap-3">
+          <div
+            @dragover.prevent="isDragging = true"
+            @dragleave.prevent="isDragging = false"
+            @drop.prevent="handleDrop"
+            @click="fileInputRef?.click()"
+            :class="[
+              'border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition',
+              isDragging
+                ? 'border-indigo-500 bg-indigo-50/70'
+                : 'border-slate-300 hover:border-indigo-400 hover:bg-slate-50',
+            ]"
+          >
             <input
+              ref="fileInputRef"
               type="file"
               accept="image/jpeg,image/png,image/webp,image/gif"
               @change="handleFileUpload"
-              class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+              class="hidden"
             />
-            <span v-if="uploading" class="text-xs text-indigo-600 whitespace-nowrap">Mengunggah...</span>
-          </div>
-          <div v-if="form.imageUrl" class="mt-2 flex items-center gap-2">
-            <img :src="resolveImageUrl(form.imageUrl)" alt="Preview" class="h-14 w-14 object-cover rounded-lg border border-slate-200" />
-            <button type="button" @click="form.imageUrl = ''" class="text-xs text-rose-600 hover:underline">Hapus Gambar</button>
+            <div v-if="uploading" class="text-xs font-medium text-indigo-600 py-2">Mengunggah gambar...</div>
+            <div v-else-if="form.imageUrl" class="flex items-center justify-center gap-3">
+              <img :src="resolveImageUrl(form.imageUrl)" alt="Preview" class="h-14 w-14 object-cover rounded-lg border border-slate-200" />
+              <div class="text-left">
+                <p class="text-xs font-medium text-slate-700">Gambar siap digunakan</p>
+                <button
+                  type="button"
+                  @click.stop="form.imageUrl = ''"
+                  class="text-xs text-rose-600 hover:underline mt-0.5"
+                >
+                  Hapus Gambar
+                </button>
+              </div>
+            </div>
+            <div v-else class="space-y-1 py-1">
+              <UploadCloud class="w-6 h-6 text-slate-400 mx-auto" />
+              <p class="text-xs text-slate-600">
+                <span class="font-semibold text-indigo-600">Klik untuk pilih</span> atau drag &amp; drop gambar di sini
+              </p>
+              <p class="text-[11px] text-slate-400">JPG, PNG, WEBP, GIF (maks. 5MB)</p>
+            </div>
           </div>
         </div>
 
@@ -45,7 +79,14 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
               <div>
                 <label class="text-[11px] text-slate-500">SKU *</label>
-                <input v-model="v.sku" type="text" class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs" />
+                <input
+                  v-model="v.sku"
+                  type="text"
+                  :class="['w-full px-2 py-1.5 border rounded text-xs', errors?.variants?.[idx]?.sku ? 'border-rose-500 focus:ring-rose-500' : 'border-slate-300']"
+                />
+                <p v-if="errors?.variants?.[idx]?.sku" class="text-[11px] text-rose-600 mt-0.5">
+                  {{ errors.variants[idx].sku }}
+                </p>
               </div>
               <div>
                 <label class="text-[11px] text-slate-500">Barcode</label>
@@ -57,7 +98,7 @@
               </div>
               <div>
                 <label class="text-[11px] text-slate-500">Stok</label>
-                <input v-model.number="v.stock" type="number" min="0" class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs" />
+                <input v-model.number="v.stock" type="number" class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs" />
               </div>
               <div>
                 <label class="text-[11px] text-slate-500">Harga (Rp)</label>
@@ -98,8 +139,6 @@
                   v-else
                   v-model.number="v.discountValue"
                   type="number"
-                  min="0"
-                  max="100"
                   class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs"
                 />
               </div>
@@ -117,17 +156,21 @@
           {{ saving ? 'Menyimpan...' : 'Simpan Produk' }}
         </button>
       </div>
+      </div>
     </div>
   </div>
   </Teleport>
 </template>
 
 <script setup lang="ts">
+import { UploadCloud } from 'lucide-vue-next';
+
 const props = defineProps<{
   show: boolean;
   editingId: string | null;
   saving: boolean;
   form: any;
+  errors?: { name?: string; variants?: Record<number, { sku?: string }> };
 }>();
 
 defineEmits(['close', 'save', 'add-variant']);
@@ -136,6 +179,8 @@ const config = useRuntimeConfig();
 const tokenCookie = useCookie<string | null>('auth_token');
 const { showAlert } = useDialog();
 const uploading = ref(false);
+const isDragging = ref(false);
+const fileInputRef = ref<HTMLInputElement | null>(null);
 
 const resolveImageUrl = (url: string) => {
   if (!url) return '';
@@ -152,11 +197,7 @@ const parseRupiahInput = (val: string) => {
   return digits ? Number(digits) : 0;
 };
 
-const handleFileUpload = async (e: Event) => {
-  const target = e.target as HTMLInputElement;
-  const file = target.files?.[0];
-  if (!file) return;
-
+const uploadFile = async (file: File) => {
   uploading.value = true;
   try {
     const formData = new FormData();
@@ -171,7 +212,21 @@ const handleFileUpload = async (e: Event) => {
     await showAlert(err?.data?.message || 'Gagal mengunggah gambar', 'Error');
   } finally {
     uploading.value = false;
-    target.value = '';
   }
+};
+
+const handleFileUpload = async (e: Event) => {
+  const target = e.target as HTMLInputElement;
+  const file = target.files?.[0];
+  if (!file) return;
+  await uploadFile(file);
+  target.value = '';
+};
+
+const handleDrop = async (e: DragEvent) => {
+  isDragging.value = false;
+  const file = e.dataTransfer?.files?.[0];
+  if (!file) return;
+  await uploadFile(file);
 };
 </script>

@@ -38,7 +38,7 @@ export class OrdersService {
     });
   }
 
-  async create(dto: CreateOrderDto) {
+  async create(dto: CreateOrderDto, createdBy?: string) {
     if (!dto.items?.length) {
       throw new BadRequestException('Minimal 1 item harus dipilih');
     }
@@ -125,6 +125,7 @@ export class OrdersService {
             stockAfter: i.stockAfter,
             referenceId: order.id,
             notes: `Penjualan ${orderNumber}`,
+            createdBy,
           },
         });
       }
@@ -133,7 +134,7 @@ export class OrdersService {
     });
   }
 
-  async update(id: string, dto: CreateOrderDto) {
+  async update(id: string, dto: CreateOrderDto, createdBy?: string) {
     if (!dto.items?.length) {
       throw new BadRequestException('Minimal 1 item harus dipilih');
     }
@@ -161,6 +162,7 @@ export class OrdersService {
             stockAfter: restored.stock,
             referenceId: existing.id,
             notes: `Edit transaksi ${existing.orderNumber} (pengembalian stok)`,
+            createdBy,
           },
         });
       }
@@ -233,6 +235,7 @@ export class OrdersService {
             stockAfter: i.stockAfter,
             referenceId: updatedOrder.id,
             notes: `Edit transaksi ${updatedOrder.orderNumber} (penyesuaian baru)`,
+            createdBy,
           },
         });
       }
@@ -241,7 +244,7 @@ export class OrdersService {
     });
   }
 
-  async remove(id: string) {
+  async remove(id: string, createdBy?: string) {
     return this.prisma.$transaction(async (tx) => {
       const existing = await tx.order.findUnique({
         where: { id },
@@ -264,6 +267,7 @@ export class OrdersService {
             stockAfter: restored.stock,
             referenceId: existing.id,
             notes: `Hapus transaksi ${existing.orderNumber}`,
+            createdBy,
           },
         });
       }

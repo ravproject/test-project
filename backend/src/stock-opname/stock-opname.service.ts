@@ -88,7 +88,7 @@ export class StockOpnameService {
     });
   }
 
-  async finalize(id: string) {
+  async finalize(id: string, createdBy?: string) {
     const opname = await this.prisma.stockOpname.findUnique({
       where: { id },
       include: { items: true },
@@ -114,6 +114,7 @@ export class StockOpnameService {
               stockAfter: item.physicalStock,
               referenceId: opname.id,
               notes: item.notes || `Stock Opname ${opname.opnameNumber}`,
+              createdBy,
             },
           });
         }

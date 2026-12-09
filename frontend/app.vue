@@ -1,12 +1,12 @@
 <template>
-  <div class="min-h-screen bg-slate-50 text-slate-800">
+  <div :class="route.path === '/login' ? 'h-screen overflow-hidden bg-slate-50 text-slate-800' : 'min-h-screen bg-slate-50 text-slate-800'">
     <nav v-if="route.path !== '/login'" class="bg-white/90 backdrop-blur border-b border-slate-200 sticky top-0 z-20 shadow-sm">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16 items-center">
           <div class="flex items-center gap-6">
             <NuxtLink to="/" class="flex items-center gap-2 text-xl font-bold text-indigo-600 tracking-tight">
               <ShoppingBag class="w-6 h-6" />
-              <span>MiniPOS<span class="text-slate-800">Inventory</span></span>
+              <span>MiniPOS</span>
             </NuxtLink>
             <div class="flex gap-1.5">
               <NuxtLink
@@ -76,7 +76,7 @@
       </div>
     </nav>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <main :class="route.path === '/login' ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6'">
       <NuxtPage />
     </main>
     <AppDialogModal />

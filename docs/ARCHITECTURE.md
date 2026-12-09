@@ -64,5 +64,5 @@ flowchart LR
 - **Komponen UI Reusable (`frontend/components/`)**:
   - `AppDialogModal.vue` (+ `composables/useDialog.ts`): Modal konfirmasi dan alert global.
   - `ReceiptModal.vue`: Modal struk thermal 58mm reusable (dipakai di `index.vue` & `orders.vue`).
-  - `PageHeader.vue`: Header halaman standar dengan slot aksi.
+  - `PageHeader.vue` & `TablePagination.vue`: Header halaman standar dengan slot aksi dan kontrol pagination tabel reusable.
   - `ProductFormModal.vue`, `CartPanel.vue`, & `CheckoutModal.vue`: Modal form produk, panel keranjang kasir sticky/drawer, dan modal konfirmasi pembayaran dengan kalkulasi kembalian.

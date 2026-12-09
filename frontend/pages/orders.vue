@@ -13,22 +13,30 @@
     </PageHeader>
 
     <!-- Filter Pendukung -->
-    <div class="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
+    <div class="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-5 gap-3">
       <input
         v-model="filters.search"
         type="text"
         placeholder="Cari No. Order..."
         class="px-3 py-2 border border-slate-300 rounded-lg text-sm"
       />
-      <select v-model="filters.paymentMethod" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
-        <option value="">Semua Pembayaran</option>
-        <option value="CASH">CASH</option>
-        <option value="DEBIT">DEBIT</option>
-        <option value="ONLINE">ONLINE</option>
-        <option value="LAINNYA">LAINNYA</option>
-      </select>
+      <BaseSelect
+        v-model="filters.paymentMethod"
+        :options="[
+          { label: 'Semua Pembayaran', value: '' },
+          { label: 'CASH', value: 'CASH' },
+          { label: 'DEBIT', value: 'DEBIT' },
+          { label: 'ONLINE', value: 'ONLINE' },
+          { label: 'LAINNYA', value: 'LAINNYA' },
+        ]"
+      />
       <input v-model="filters.startDate" type="date" class="px-3 py-2 border border-slate-300 rounded-lg text-sm" title="Dari Tanggal" />
       <input v-model="filters.endDate" type="date" class="px-3 py-2 border border-slate-300 rounded-lg text-sm" title="Sampai Tanggal" />
+      <BaseSelect
+        v-model="orderLimit"
+        :options="[10, 20, 50, 100].map((n) => ({ label: `${n} / hal`, value: n }))"
+        @change="orderPage = 1"
+      />
     </div>
 
     <div v-if="pending" class="text-center py-12 text-slate-500">Memuat riwayat transaksi...</div>
@@ -49,7 +57,7 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100">
-          <tr v-for="order in orders" :key="order.id" class="hover:bg-slate-50">
+          <tr v-for="order in paginatedOrders" :key="order.id" class="hover:bg-slate-50">
             <td class="px-4 py-3 font-mono text-xs font-semibold text-slate-900">
               {{ order.orderNumber }}
             </td>
@@ -97,6 +105,12 @@
           </tr>
         </tbody>
       </table>
+      <TablePagination
+        :page="orderPage"
+        :total-pages="orderTotalPages"
+        :total="orders.length"
+        @change="(p: number) => (orderPage = p)"
+      />
     </div>
 
     <ReceiptModal :order="receiptOrder" :cashier-name="userCookie?.username" @close="receiptOrder = null" />
@@ -135,7 +149,6 @@
                   <input
                     v-model.number="item.quantity"
                     type="number"
-                    min="1"
                     class="w-20 px-2 py-1 border border-slate-300 rounded text-xs text-center"
                   />
                   <button
@@ -192,6 +205,16 @@ const { data, pending, refresh } = await useFetch<any[]>(() => `${config.public.
 });
 
 const orders = computed(() => data.value || []);
+const orderPage = ref(1);
+const orderLimit = ref(10);
+const orderTotalPages = computed(() => Math.max(1, Math.ceil(orders.value.length / orderLimit.value)));
+const paginatedOrders = computed(() => {
+  const start = (orderPage.value - 1) * orderLimit.value;
+  return orders.value.slice(start, start + orderLimit.value);
+});
+watch(filters, () => {
+  orderPage.value = 1;
+}, { deep: true });
 const receiptOrder = ref<any>(null);
 const editingOrder = ref<any>(null);
 const savingEdit = ref(false);

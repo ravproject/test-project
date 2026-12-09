@@ -90,7 +90,6 @@
                 v-if="op.status === 'DRAFT'"
                 v-model.number="item.physicalStock"
                 type="number"
-                min="0"
                 class="w-24 px-2 py-1 border border-slate-300 rounded text-sm"
               />
               <span v-else class="font-semibold">{{ item.physicalStock }}</span>

@@ -12,21 +12,29 @@
       </template>
     </PageHeader>
 
-    <div class="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
+    <div class="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-5 gap-3">
       <input
         v-model="filters.search"
         type="text"
         placeholder="Cari produk, SKU, atau catatan..."
         class="px-3 py-2 border border-slate-300 rounded-lg text-sm"
       />
-      <select v-model="filters.type" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
-        <option value="">Semua Tipe</option>
-        <option value="IN">IN (Masuk / Retur)</option>
-        <option value="OUT">OUT (Penjualan)</option>
-        <option value="OPNAME_ADJUSTMENT">OPNAME_ADJUSTMENT</option>
-      </select>
+      <BaseSelect
+        v-model="filters.type"
+        :options="[
+          { label: 'Semua Tipe', value: '' },
+          { label: 'IN (Masuk / Retur)', value: 'IN' },
+          { label: 'OUT (Penjualan)', value: 'OUT' },
+          { label: 'OPNAME_ADJUSTMENT', value: 'OPNAME_ADJUSTMENT' },
+        ]"
+      />
       <input v-model="filters.startDate" type="date" class="px-3 py-2 border border-slate-300 rounded-lg text-sm" title="Dari Tanggal" />
       <input v-model="filters.endDate" type="date" class="px-3 py-2 border border-slate-300 rounded-lg text-sm" title="Sampai Tanggal" />
+      <BaseSelect
+        v-model="filters.limit"
+        :options="[10, 20, 50, 100].map((n) => ({ label: `${n} / hal`, value: n }))"
+        @change="filters.page = 1"
+      />
     </div>
 
     <div v-if="pending" class="text-center py-12 text-slate-500">Memuat log perubahan stok...</div>
@@ -43,6 +51,7 @@
             <th class="px-4 py-3 font-semibold">Tipe</th>
             <th class="px-4 py-3 font-semibold text-right">Perubahan</th>
             <th class="px-4 py-3 font-semibold text-right">Stok Akhir</th>
+            <th class="px-4 py-3 font-semibold">Oleh</th>
             <th class="px-4 py-3 font-semibold">Catatan</th>
           </tr>
         </thead>
@@ -80,12 +89,21 @@
             <td class="px-4 py-3 text-right font-medium text-slate-900">
               {{ log.stockAfter }}
             </td>
+            <td class="px-4 py-3 text-xs font-medium text-slate-700">
+              {{ log.createdBy || 'System' }}
+            </td>
             <td class="px-4 py-3 text-xs text-slate-600">
               {{ log.notes || '-' }}
             </td>
           </tr>
         </tbody>
       </table>
+      <TablePagination
+        :page="meta.page"
+        :total-pages="meta.totalPages"
+        :total="meta.total"
+        @change="(p: number) => (filters.page = p)"
+      />
     </div>
   </div>
 </template>
@@ -102,7 +120,16 @@ const filters = ref({
   type: '',
   startDate: '',
   endDate: '',
+  page: 1,
+  limit: 20,
 });
+
+watch(
+  () => [filters.value.search, filters.value.type, filters.value.startDate, filters.value.endDate],
+  () => {
+    filters.value.page = 1;
+  },
+);
 
 const { data, pending, refresh } = await useFetch<any>(() => `${config.public.apiBase}/api/stock-movements`, {
   headers: authHeaders,
@@ -111,4 +138,5 @@ const { data, pending, refresh } = await useFetch<any>(() => `${config.public.ap
 });
 
 const logs = computed(() => data.value?.data || []);
+const meta = computed(() => data.value?.meta || { page: 1, totalPages: 1, total: 0 });
 </script>
