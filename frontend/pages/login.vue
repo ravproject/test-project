@@ -1,7 +1,7 @@
 <template>
-  <div class="min-h-screen flex flex-col lg:flex-row bg-slate-50">
+  <div class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row bg-slate-50">
     <!-- Left Panel: Branding & Value Proposition (Desktop) -->
-    <div class="hidden lg:flex lg:w-1/2 bg-indigo-950 text-white p-12 flex-col justify-between relative overflow-hidden">
+    <div class="hidden lg:flex lg:w-1/2 bg-indigo-950 text-white p-8 xl:p-12 flex-col justify-between relative overflow-hidden">
       <!-- Subtle abstract background accent -->
       <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-indigo-800/30 blur-3xl pointer-events-none" />
       <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-indigo-600/20 blur-3xl pointer-events-none" />
@@ -138,11 +138,6 @@
               <span>{{ loading ? 'Memproses...' : 'Masuk ke Dashboard' }}</span>
             </button>
           </form>
-
-          <div class="pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
-            <ShieldCheck class="w-3.5 h-3.5 text-emerald-500" />
-            <span>Koneksi terenkripsi &amp; dilindungi autentikasi JWT</span>
-          </div>
         </div>
       </div>
     </div>
