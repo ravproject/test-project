@@ -26,6 +26,7 @@ model ProductVariant {
   id            String            @id @default(uuid())
   productId     String            @map("product_id")
   sku           String            @unique
+  barcode       String?           @unique
   name          String            @default("Default")
   price         Decimal           @db.Decimal(12, 2)
   discountType  String            @default("NONE") @map("discount_type") // NONE | PERCENTAGE | FIXED
@@ -41,6 +42,7 @@ model ProductVariant {
   opnameItems    StockOpnameItem[]
 
   @@index([productId])
+  @@index([barcode])
   @@map("product_variants")
 }
 
@@ -104,6 +106,7 @@ model StockMovement {
 model StockOpname {
   id           String            @id @default(uuid())
   opnameNumber String            @unique @map("opname_number")
+  opnameDate   DateTime          @default(now()) @map("opname_date")
   status       String            @default("DRAFT") // DRAFT | COMPLETED
   createdBy    String?           @map("created_by")
   completedAt  DateTime?         @map("completed_at")

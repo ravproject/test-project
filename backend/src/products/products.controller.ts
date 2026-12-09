@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -7,8 +8,15 @@ import {
   Post,
   Put,
   Query,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { extname } from 'path';
+import * as crypto from 'crypto';
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { diskStorage } = require('multer');
 import { ProductsService } from './products.service';
 import { CreateProductDto, UpdateProductDto } from './dto/product.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -40,6 +48,33 @@ export class ProductsController {
   @Roles('ADMIN', 'STAFF')
   findOne(@Param('id') id: string) {
     return this.productsService.findOne(id);
+  }
+
+  @Post('upload')
+  @Roles('ADMIN')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: './uploads',
+        filename: (_req: any, file: any, cb: any) => {
+          const uniqueName = `${crypto.randomUUID()}${extname(file.originalname).toLowerCase()}`;
+          cb(null, uniqueName);
+        },
+      }),
+      limits: { fileSize: 5 * 1024 * 1024 },
+      fileFilter: (_req, file, cb) => {
+        if (!/^image\/(jpeg|png|webp|gif)$/.test(file.mimetype)) {
+          return cb(new BadRequestException('Format gambar harus JPG, PNG, WEBP, atau GIF'), false);
+        }
+        cb(null, true);
+      },
+    }),
+  )
+  uploadImage(@UploadedFile() file: { filename: string } | undefined) {
+    if (!file) {
+      throw new BadRequestException('File gambar wajib diunggah');
+    }
+    return { url: `/uploads/${file.filename}` };
   }
 
   @Post()

@@ -129,4 +129,29 @@ describe('ProductsService', () => {
     const res = await service.remove('p1');
     expect(res.success).toBe(true);
   });
+
+  it('findAll with search and inStockOnly filters', async () => {
+    prisma.product.findMany.mockResolvedValue([]);
+    prisma.product.count.mockResolvedValue(0);
+
+    const res = await service.findAll({ search: 'sepatu', inStockOnly: true, page: 2, limit: 10 });
+    expect(res.meta.page).toBe(2);
+    expect(res.meta.limit).toBe(10);
+  });
+
+  it('create with stock 0 and no images skips initial stock movement', async () => {
+    prisma.product.create.mockResolvedValue({
+      id: 'p2',
+      name: 'Kaos',
+      variants: [{ id: 'v2', price: 50000, discountType: 'NONE', discountValue: 0, stock: 0 }],
+      images: [],
+    });
+
+    const res = await service.create({
+      name: 'Kaos',
+      variants: [{ sku: 'SKU-0', price: 50000, stock: 0 }],
+    });
+    expect(res.id).toBe('p2');
+    expect(prisma.stockMovement.create).not.toHaveBeenCalled();
+  });
 });

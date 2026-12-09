@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateStockOpnameDto, UpdateOpnameItemsDto } from './dto/stock-opname.dto';
+import { CreateStockOpnameDto, UpdateOpnameItemsDto, UpdateStockOpnameDto } from './dto/stock-opname.dto';
 
 @Injectable()
 export class StockOpnameService {
@@ -35,6 +35,7 @@ export class StockOpnameService {
     return this.prisma.stockOpname.create({
       data: {
         opnameNumber,
+        opnameDate: dto.opnameDate ? new Date(dto.opnameDate) : new Date(),
         status: 'DRAFT',
         items: {
           create: variants.map((v) => {
@@ -124,5 +125,36 @@ export class StockOpnameService {
         include: { items: { include: { variant: { include: { product: true } } } } },
       });
     });
+  }
+
+  async update(id: string, dto: UpdateStockOpnameDto) {
+    const opname = await this.prisma.stockOpname.findUnique({ where: { id } });
+    if (!opname) {
+      throw new NotFoundException(`Stock Opname ${id} tidak ditemukan`);
+    }
+    if (opname.status !== 'DRAFT') {
+      throw new BadRequestException('Hanya opname berstatus DRAFT yang dapat diedit');
+    }
+
+    return this.prisma.stockOpname.update({
+      where: { id },
+      data: {
+        opnameDate: dto.opnameDate ? new Date(dto.opnameDate) : opname.opnameDate,
+      },
+      include: { items: { include: { variant: { include: { product: true } } } } },
+    });
+  }
+
+  async remove(id: string) {
+    const opname = await this.prisma.stockOpname.findUnique({ where: { id } });
+    if (!opname) {
+      throw new NotFoundException(`Stock Opname ${id} tidak ditemukan`);
+    }
+    if (opname.status !== 'DRAFT') {
+      throw new BadRequestException('Hanya opname berstatus DRAFT yang dapat dihapus');
+    }
+
+    await this.prisma.stockOpname.delete({ where: { id } });
+    return { success: true };
   }
 }

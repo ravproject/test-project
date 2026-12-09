@@ -15,6 +15,7 @@ describe('StockOpnameService', () => {
         findUnique: vi.fn(),
         create: vi.fn(),
         update: vi.fn(),
+        delete: vi.fn(),
       },
       stockOpnameItem: {
         findFirst: vi.fn(),
@@ -43,6 +44,7 @@ describe('StockOpnameService', () => {
     prisma.stockOpname.create.mockResolvedValue({ id: 'op2', status: 'DRAFT' });
 
     const res = await service.create({
+      opnameDate: '2026-12-09',
       items: [{ variantId: 'v1', physicalStock: 8, notes: 'Rusak 2' }],
     });
 
@@ -107,5 +109,34 @@ describe('StockOpnameService', () => {
       data: { stock: 8 },
     });
     expect(prisma.stockMovement.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('update edits opnameDate for DRAFT opname and throws on missing/COMPLETED', async () => {
+    prisma.stockOpname.findUnique.mockResolvedValueOnce(null);
+    await expect(service.update('missing', { opnameDate: '2026-12-09' })).rejects.toThrow(NotFoundException);
+
+    prisma.stockOpname.findUnique.mockResolvedValueOnce({ id: 'op1', status: 'COMPLETED' });
+    await expect(service.update('op1', { opnameDate: '2026-12-09' })).rejects.toThrow(BadRequestException);
+
+    prisma.stockOpname.findUnique.mockResolvedValueOnce({ id: 'op1', status: 'DRAFT', opnameDate: new Date() });
+    prisma.stockOpname.update.mockResolvedValue({ id: 'op1', status: 'DRAFT' });
+    const res = await service.update('op1', { opnameDate: '2026-12-09' });
+    expect(res.id).toBe('op1');
+
+    prisma.stockOpname.findUnique.mockResolvedValueOnce({ id: 'op1', status: 'DRAFT', opnameDate: new Date() });
+    await service.update('op1', {});
+  });
+
+  it('remove deletes DRAFT opname and throws on missing/COMPLETED', async () => {
+    prisma.stockOpname.findUnique.mockResolvedValueOnce(null);
+    await expect(service.remove('missing')).rejects.toThrow(NotFoundException);
+
+    prisma.stockOpname.findUnique.mockResolvedValueOnce({ id: 'op1', status: 'COMPLETED' });
+    await expect(service.remove('op1')).rejects.toThrow(BadRequestException);
+
+    prisma.stockOpname.findUnique.mockResolvedValueOnce({ id: 'op1', status: 'DRAFT' });
+    const res = await service.remove('op1');
+    expect(res.success).toBe(true);
+    expect(prisma.stockOpname.delete).toHaveBeenCalledWith({ where: { id: 'op1' } });
   });
 });

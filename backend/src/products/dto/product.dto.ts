@@ -17,6 +17,10 @@ export class CreateVariantDto {
 
   @IsString()
   @IsOptional()
+  barcode?: string;
+
+  @IsString()
+  @IsOptional()
   name?: string = 'Default';
 
   @IsNumber()

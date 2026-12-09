@@ -1,5 +1,6 @@
 <template>
-  <div v-if="show" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+  <Teleport to="body">
+    <div v-if="show" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
     <div class="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
       <div class="flex justify-between items-center border-b border-slate-100 pb-3">
         <h2 class="text-lg font-bold">{{ editingId ? 'Edit Produk' : 'Tambah Produk Baru' }}</h2>
@@ -16,8 +17,20 @@
           <textarea v-model="form.description" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">URL Gambar Produk</label>
-          <input v-model="form.imageUrl" type="text" placeholder="https://..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Gambar Produk</label>
+          <div class="flex items-center gap-3">
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              @change="handleFileUpload"
+              class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+            />
+            <span v-if="uploading" class="text-xs text-indigo-600 whitespace-nowrap">Mengunggah...</span>
+          </div>
+          <div v-if="form.imageUrl" class="mt-2 flex items-center gap-2">
+            <img :src="resolveImageUrl(form.imageUrl)" alt="Preview" class="h-14 w-14 object-cover rounded-lg border border-slate-200" />
+            <button type="button" @click="form.imageUrl = ''" class="text-xs text-rose-600 hover:underline">Hapus Gambar</button>
+          </div>
         </div>
 
         <div class="pt-2">
@@ -33,6 +46,10 @@
               <div>
                 <label class="text-[11px] text-slate-500">SKU *</label>
                 <input v-model="v.sku" type="text" class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs" />
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-500">Barcode</label>
+                <input v-model="v.barcode" type="text" placeholder="Scan / ketik kode" class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs" />
               </div>
               <div>
                 <label class="text-[11px] text-slate-500">Nama Varian</label>
@@ -74,10 +91,11 @@
       </div>
     </div>
   </div>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   show: boolean;
   editingId: string | null;
   saving: boolean;
@@ -85,4 +103,35 @@ defineProps<{
 }>();
 
 defineEmits(['close', 'save', 'add-variant']);
+
+const config = useRuntimeConfig();
+const tokenCookie = useCookie<string | null>('auth_token');
+const uploading = ref(false);
+
+const resolveImageUrl = (url: string) => {
+  if (!url) return '';
+  return url.startsWith('http') ? url : `${config.public.apiBase}${url}`;
+};
+
+const handleFileUpload = async (e: Event) => {
+  const target = e.target as HTMLInputElement;
+  const file = target.files?.[0];
+  if (!file) return;
+
+  uploading.value = true;
+  try {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res: any = await $fetch(`${config.public.apiBase}/api/products/upload`, {
+      method: 'POST',
+      headers: tokenCookie.value ? { Authorization: `Bearer ${tokenCookie.value}` } : {},
+      body: formData,
+    });
+    props.form.imageUrl = res.url;
+  } catch (err: any) {
+    alert(err?.data?.message || 'Gagal mengunggah gambar');
+  } finally {
+    uploading.value = false;
+  }
+};
 </script>

@@ -15,11 +15,21 @@ export class OpnameItemInputDto {
 }
 
 export class CreateStockOpnameDto {
+  @IsString()
+  @IsOptional()
+  opnameDate?: string;
+
   @IsArray()
   @IsOptional()
   @ValidateNested({ each: true })
   @Type(() => OpnameItemInputDto)
   items?: OpnameItemInputDto[];
+}
+
+export class UpdateStockOpnameDto {
+  @IsString()
+  @IsOptional()
+  opnameDate?: string;
 }
 
 export class UpdateOpnameItemsDto {

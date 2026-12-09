@@ -42,6 +42,14 @@
                 <Receipt class="w-4 h-4" />
                 <span>Riwayat Transaksi</span>
               </NuxtLink>
+              <NuxtLink
+                to="/logs"
+                class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition"
+                active-class="bg-indigo-50 text-indigo-700 hover:bg-indigo-50"
+              >
+                <History class="w-4 h-4" />
+                <span>Log Stok</span>
+              </NuxtLink>
             </div>
           </div>
 
@@ -75,7 +83,7 @@
 </template>
 
 <script setup lang="ts">
-import { ShoppingBag, Package, ClipboardCheck, Receipt, LogOut } from 'lucide-vue-next';
+import { ShoppingBag, Package, ClipboardCheck, Receipt, History, LogOut } from 'lucide-vue-next';
 
 const route = useRoute();
 const tokenCookie = useCookie<string | null>('auth_token');
