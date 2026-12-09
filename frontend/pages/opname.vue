@@ -132,6 +132,7 @@
 <script setup lang="ts">
 const config = useRuntimeConfig();
 const tokenCookie = useCookie<string | null>('auth_token');
+const { showConfirm, showAlert } = useDialog();
 const authHeaders = computed(() => (tokenCookie.value ? { Authorization: `Bearer ${tokenCookie.value}` } : {}));
 const creating = ref(false);
 const newOpnameDate = ref(new Date().toISOString().slice(0, 10));
@@ -151,7 +152,7 @@ const createOpname = async () => {
     });
     await refresh();
   } catch (err: any) {
-    alert(err?.data?.message || 'Gagal membuat sesi opname');
+    await showAlert(err?.data?.message || 'Gagal membuat sesi opname', 'Error');
   } finally {
     creating.value = false;
   }
@@ -166,12 +167,12 @@ const updateOpnameDate = async (id: string, opnameDate: string) => {
     });
     await refresh();
   } catch (err: any) {
-    alert(err?.data?.message || 'Gagal mengubah tanggal opname');
+    await showAlert(err?.data?.message || 'Gagal mengubah tanggal opname', 'Error');
   }
 };
 
 const deleteOpname = async (id: string) => {
-  if (!confirm('Yakin ingin menghapus sesi opname DRAFT ini?')) return;
+  if (!(await showConfirm('Yakin ingin menghapus sesi opname DRAFT ini?', 'Hapus Stock Opname'))) return;
   try {
     await $fetch(`${config.public.apiBase}/api/stock-opnames/${id}`, {
       method: 'DELETE',
@@ -179,7 +180,7 @@ const deleteOpname = async (id: string) => {
     });
     await refresh();
   } catch (err: any) {
-    alert(err?.data?.message || 'Gagal menghapus sesi opname');
+    await showAlert(err?.data?.message || 'Gagal menghapus sesi opname', 'Error');
   }
 };
 
@@ -195,12 +196,12 @@ const saveDraft = async (op: any) => {
       })),
     },
   });
-  alert('Draft Stock Opname tersimpan!');
+  await showAlert('Draft Stock Opname tersimpan!', 'Berhasil');
   await refresh();
 };
 
 const finalizeOpname = async (op: any) => {
-  if (!confirm('Yakin finalize? Stok sistem akan langsung disesuaikan dengan stok fisik.')) return;
+  if (!(await showConfirm('Yakin finalize? Stok sistem akan langsung disesuaikan dengan stok fisik.', 'Finalize Stock Opname'))) return;
   await $fetch(`${config.public.apiBase}/api/stock-opnames/${op.id}/items`, {
     method: 'PUT',
     headers: authHeaders.value,
@@ -213,7 +214,7 @@ const finalizeOpname = async (op: any) => {
     },
   });
   await $fetch(`${config.public.apiBase}/api/stock-opnames/${op.id}/finalize`, { method: 'POST', headers: authHeaders.value });
-  alert('Stock Opname selesai! Stok sistem telah diperbarui.');
+  await showAlert('Stock Opname selesai! Stok sistem telah diperbarui.', 'Berhasil');
   await refresh();
 };
 </script>

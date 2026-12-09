@@ -79,6 +79,7 @@ import { formatRp } from '~/utils/pricing';
 
 const config = useRuntimeConfig();
 const tokenCookie = useCookie<string | null>('auth_token');
+const { showConfirm } = useDialog();
 const authHeaders = computed(() => (tokenCookie.value ? { Authorization: `Bearer ${tokenCookie.value}` } : {}));
 const { data, refresh } = await useFetch<any>(() => `${config.public.apiBase}/api/products`, {
   headers: authHeaders,
@@ -160,7 +161,7 @@ const saveProduct = async () => {
 };
 
 const deleteProduct = async (id: string) => {
-  if (!confirm('Yakin ingin menghapus produk ini?')) return;
+  if (!(await showConfirm('Yakin ingin menghapus produk ini?', 'Hapus Produk'))) return;
   await $fetch(`${config.public.apiBase}/api/products/${id}`, { method: 'DELETE', headers: authHeaders.value });
   await refresh();
 };
