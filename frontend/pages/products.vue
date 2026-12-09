@@ -79,7 +79,7 @@ import { formatRp } from '~/utils/pricing';
 
 const config = useRuntimeConfig();
 const tokenCookie = useCookie<string | null>('auth_token');
-const { showConfirm } = useDialog();
+const { showConfirm, showAlert } = useDialog();
 const authHeaders = computed(() => (tokenCookie.value ? { Authorization: `Bearer ${tokenCookie.value}` } : {}));
 const { data, refresh } = await useFetch<any>(() => `${config.public.apiBase}/api/products`, {
   headers: authHeaders,
@@ -118,9 +118,9 @@ const openEditModal = (p: any) => {
       sku: v.sku,
       barcode: v.barcode || '',
       name: v.name,
-      price: v.price,
+      price: Number(v.price),
       discountType: v.discountType,
-      discountValue: v.discountValue,
+      discountValue: Number(v.discountValue),
       stock: v.stock,
     })),
   };
@@ -155,6 +155,8 @@ const saveProduct = async () => {
     }
     showModal.value = false;
     await refresh();
+  } catch (err: any) {
+    await showAlert(err?.data?.message || 'Gagal menyimpan produk', 'Error');
   } finally {
     saving.value = false;
   }
