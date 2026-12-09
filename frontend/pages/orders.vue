@@ -71,18 +71,27 @@
             <td class="px-4 py-3 text-right font-semibold text-slate-900">
               {{ formatRp(Number(order.totalAmount)) }}
             </td>
-            <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
-              <button @click="receiptOrder = order" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline">
-                <Printer class="w-3.5 h-3.5" />
-                <span>Cetak Struk</span>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              <button
+                @click="receiptOrder = order"
+                title="Cetak Struk"
+                class="inline-flex items-center justify-center p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition"
+              >
+                <Printer class="w-4 h-4" />
               </button>
-              <button @click="openEditOrder(order)" class="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 hover:underline">
-                <Pencil class="w-3.5 h-3.5" />
-                <span>Edit</span>
+              <button
+                @click="openEditOrder(order)"
+                title="Edit Transaksi"
+                class="inline-flex items-center justify-center p-1.5 rounded-lg text-amber-600 hover:bg-amber-50 transition"
+              >
+                <Pencil class="w-4 h-4" />
               </button>
-              <button @click="deleteOrder(order.id)" class="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:underline">
-                <Trash2 class="w-3.5 h-3.5" />
-                <span>Hapus</span>
+              <button
+                @click="deleteOrder(order.id)"
+                title="Hapus Transaksi"
+                class="inline-flex items-center justify-center p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition"
+              >
+                <Trash2 class="w-4 h-4" />
               </button>
             </td>
           </tr>

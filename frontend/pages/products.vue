@@ -52,8 +52,20 @@
               <div v-for="v in p.variants" :key="v.id" class="text-xs mb-1">{{ v.stock }} pcs</div>
             </td>
             <td class="px-4 py-3 text-right space-x-2">
-              <button @click="openEditModal(p)" class="text-indigo-600 hover:underline font-medium">Edit</button>
-              <button @click="deleteProduct(p.id)" class="text-rose-600 hover:underline font-medium">Hapus</button>
+              <button
+                @click="openEditModal(p)"
+                title="Edit Produk"
+                class="inline-flex items-center justify-center p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition"
+              >
+                <Pencil class="w-4 h-4" />
+              </button>
+              <button
+                @click="deleteProduct(p.id)"
+                title="Hapus Produk"
+                class="inline-flex items-center justify-center p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition"
+              >
+                <Trash2 class="w-4 h-4" />
+              </button>
             </td>
           </tr>
           <tr v-if="!products.length">
@@ -76,6 +88,7 @@
 </template>
 
 <script setup lang="ts">
+import { Pencil, Trash2 } from 'lucide-vue-next';
 import { formatRp } from '~/utils/pricing';
 
 const config = useRuntimeConfig();
