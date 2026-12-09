@@ -200,6 +200,14 @@ const addVariant = () => {
 };
 
 const saveProduct = async () => {
+  if (!form.value.name.trim()) {
+    await showAlert('Nama Produk wajib diisi.', 'Validasi');
+    return;
+  }
+  if (form.value.variants.some((v: any) => !v.sku?.trim())) {
+    await showAlert('SKU pada setiap varian wajib diisi.', 'Validasi');
+    return;
+  }
   saving.value = true;
   try {
     const payload = {
