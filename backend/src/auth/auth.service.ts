@@ -1,32 +1,28 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import * as crypto from 'crypto';
+import { PrismaService } from '../prisma/prisma.service';
 import { Role } from './roles.decorator';
 
 @Injectable()
 export class AuthService {
-  private readonly demoUsers: { username: string; salt: string; passwordHash: Buffer; role: Role }[];
+  constructor(private readonly prisma: PrismaService) {}
 
-  constructor() {
-    this.demoUsers = [
-      this.createUser('admin', process.env.ADMIN_PASSWORD || 'admin123', 'ADMIN'),
-      this.createUser('staff', process.env.STAFF_PASSWORD || 'staff123', 'STAFF'),
-    ];
-  }
-
-  private createUser(username: string, plainPassword: string, role: Role) {
-    const salt = crypto.randomBytes(16).toString('hex');
-    const passwordHash = crypto.scryptSync(plainPassword, salt, 64);
-    return { username, salt, passwordHash, role };
-  }
-
-  login(username: string, password: string) {
-    const user = this.demoUsers.find((u) => u.username === username);
-    if (!user) {
+  async login(username: string, password: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { username },
+    });
+    if (!user || !user.isActive) {
       throw new UnauthorizedException('Username atau password salah');
     }
 
-    const candidateHash = crypto.scryptSync(password, user.salt, 64);
-    if (!crypto.timingSafeEqual(candidateHash, user.passwordHash)) {
+    const [salt, storedHashHex] = user.passwordHash.split(':');
+    if (!salt || !storedHashHex) {
+      throw new UnauthorizedException('Username atau password salah');
+    }
+
+    const candidateHash = crypto.scryptSync(password, salt, 64);
+    const storedHash = Buffer.from(storedHashHex, 'hex');
+    if (candidateHash.length !== storedHash.length || !crypto.timingSafeEqual(candidateHash, storedHash)) {
       throw new UnauthorizedException('Username atau password salah');
     }
 
@@ -35,7 +31,7 @@ export class AuthService {
     const payload = Buffer.from(
       JSON.stringify({
         sub: user.username,
-        role: user.role,
+        role: user.role as Role,
         exp: Math.floor(Date.now() / 1000) + 60 * 60 * 8, // 8 hours
       }),
     ).toString('base64url');

@@ -2,6 +2,13 @@ import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import pg from 'pg';
+import * as crypto from 'crypto';
+
+function hashPassword(plain: string) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(plain, salt, 64).toString('hex');
+  return `${salt}:${hash}`;
+}
 
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
@@ -19,6 +26,15 @@ async function main() {
   await prisma.productImage.deleteMany();
   await prisma.productVariant.deleteMany();
   await prisma.product.deleteMany();
+  await prisma.user.deleteMany();
+
+  console.log('Seeding users (admin & staff)...');
+  await prisma.user.createMany({
+    data: [
+      { username: 'admin', passwordHash: hashPassword(process.env.ADMIN_PASSWORD || 'admin123'), role: 'ADMIN' },
+      { username: 'staff', passwordHash: hashPassword(process.env.STAFF_PASSWORD || 'staff123'), role: 'STAFF' },
+    ],
+  });
 
   console.log('Seeding realistic products, variants, and barcodes...');
   const catalog = [
