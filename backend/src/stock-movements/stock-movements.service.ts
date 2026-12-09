@@ -13,8 +13,8 @@ export class StockMovementsService {
     page?: number;
     limit?: number;
   }) {
-    const page = Number(query.page) || 1;
-    const limit = Math.min(Number(query.limit) || 50, 100);
+    const page = Math.max(Number(query.page) || 1, 1);
+    const limit = Math.min(Math.max(Number(query.limit) || 50, 1), 100);
     const skip = (page - 1) * limit;
 
     const where: any = {};

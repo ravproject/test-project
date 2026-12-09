@@ -85,7 +85,7 @@
 
       <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
         <button @click="$emit('close')" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
-        <button @click="$emit('save')" :disabled="saving" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">
+        <button @click="$emit('save')" :disabled="saving || uploading" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg disabled:bg-slate-400">
           {{ saving ? 'Menyimpan...' : 'Simpan Produk' }}
         </button>
       </div>
@@ -132,6 +132,7 @@ const handleFileUpload = async (e: Event) => {
     alert(err?.data?.message || 'Gagal mengunggah gambar');
   } finally {
     uploading.value = false;
+    target.value = '';
   }
 };
 </script>

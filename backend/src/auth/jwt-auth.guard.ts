@@ -33,7 +33,7 @@ export class JwtAuthGuard implements CanActivate {
 
       const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
       const nowSeconds = Math.floor(Date.now() / 1000);
-      if (payload.exp && nowSeconds > payload.exp) throw new Error('Token expired');
+      if (typeof payload.exp !== 'number' || nowSeconds >= payload.exp) throw new Error('Token expired');
 
       req.user = payload;
       return true;
