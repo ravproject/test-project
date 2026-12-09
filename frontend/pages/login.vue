@@ -2,9 +2,7 @@
   <div class="min-h-[80vh] flex items-center justify-center">
     <div class="w-full max-w-md bg-white rounded-xl shadow-sm border border-slate-200 p-8">
       <div class="text-center mb-6">
-        <h1 class="text-2xl font-bold text-indigo-600 tracking-tight">
-          MiniPOS<span class="text-slate-800">Inventory</span>
-        </h1>
+        <h1 class="text-2xl font-bold text-indigo-600 tracking-tight">MiniPOS</h1>
         <p class="text-sm text-slate-500 mt-1">Masuk ke akun Anda untuk melanjutkan</p>
       </div>
 
