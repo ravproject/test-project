@@ -101,7 +101,9 @@
         :page="orderPage"
         :total-pages="orderTotalPages"
         :total="orders.length"
+        :limit="orderLimit"
         @change="(p: number) => (orderPage = p)"
+        @change-limit="(l: number) => { orderLimit = l; orderPage = 1; }"
       />
     </div>
 
@@ -199,11 +201,11 @@ const { data, pending, refresh } = await useFetch<any[]>(() => `${config.public.
 
 const orders = computed(() => data.value || []);
 const orderPage = ref(1);
-const orderLimit = 10;
-const orderTotalPages = computed(() => Math.max(1, Math.ceil(orders.value.length / orderLimit)));
+const orderLimit = ref(10);
+const orderTotalPages = computed(() => Math.max(1, Math.ceil(orders.value.length / orderLimit.value)));
 const paginatedOrders = computed(() => {
-  const start = (orderPage.value - 1) * orderLimit;
-  return orders.value.slice(start, start + orderLimit);
+  const start = (orderPage.value - 1) * orderLimit.value;
+  return orders.value.slice(start, start + orderLimit.value);
 });
 watch(filters, () => {
   orderPage.value = 1;

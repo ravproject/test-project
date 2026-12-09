@@ -94,7 +94,9 @@
         :page="meta.page"
         :total-pages="meta.totalPages"
         :total="meta.total"
+        :limit="filters.limit"
         @change="(p: number) => (filters.page = p)"
+        @change-limit="(l: number) => { filters.limit = l; filters.page = 1; }"
       />
     </div>
   </div>
