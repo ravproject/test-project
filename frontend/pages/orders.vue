@@ -20,23 +20,23 @@
         placeholder="Cari No. Order..."
         class="px-3 py-2 border border-slate-300 rounded-lg text-sm"
       />
-      <select v-model="filters.paymentMethod" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
-        <option value="">Semua Pembayaran</option>
-        <option value="CASH">CASH</option>
-        <option value="DEBIT">DEBIT</option>
-        <option value="ONLINE">ONLINE</option>
-        <option value="LAINNYA">LAINNYA</option>
-      </select>
+      <BaseSelect
+        v-model="filters.paymentMethod"
+        :options="[
+          { label: 'Semua Pembayaran', value: '' },
+          { label: 'CASH', value: 'CASH' },
+          { label: 'DEBIT', value: 'DEBIT' },
+          { label: 'ONLINE', value: 'ONLINE' },
+          { label: 'LAINNYA', value: 'LAINNYA' },
+        ]"
+      />
       <input v-model="filters.startDate" type="date" class="px-3 py-2 border border-slate-300 rounded-lg text-sm" title="Dari Tanggal" />
       <input v-model="filters.endDate" type="date" class="px-3 py-2 border border-slate-300 rounded-lg text-sm" title="Sampai Tanggal" />
-      <select
-        v-model.number="orderLimit"
+      <BaseSelect
+        v-model="orderLimit"
+        :options="[10, 20, 50, 100].map((n) => ({ label: `${n} / hal`, value: n }))"
         @change="orderPage = 1"
-        class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
-        title="Jumlah data per halaman"
-      >
-        <option v-for="opt in [10, 20, 50, 100]" :key="opt" :value="opt">{{ opt }} / hal</option>
-      </select>
+      />
     </div>
 
     <div v-if="pending" class="text-center py-12 text-slate-500">Memuat riwayat transaksi...</div>

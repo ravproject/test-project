@@ -19,22 +19,22 @@
         placeholder="Cari produk, SKU, atau catatan..."
         class="px-3 py-2 border border-slate-300 rounded-lg text-sm"
       />
-      <select v-model="filters.type" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
-        <option value="">Semua Tipe</option>
-        <option value="IN">IN (Masuk / Retur)</option>
-        <option value="OUT">OUT (Penjualan)</option>
-        <option value="OPNAME_ADJUSTMENT">OPNAME_ADJUSTMENT</option>
-      </select>
+      <BaseSelect
+        v-model="filters.type"
+        :options="[
+          { label: 'Semua Tipe', value: '' },
+          { label: 'IN (Masuk / Retur)', value: 'IN' },
+          { label: 'OUT (Penjualan)', value: 'OUT' },
+          { label: 'OPNAME_ADJUSTMENT', value: 'OPNAME_ADJUSTMENT' },
+        ]"
+      />
       <input v-model="filters.startDate" type="date" class="px-3 py-2 border border-slate-300 rounded-lg text-sm" title="Dari Tanggal" />
       <input v-model="filters.endDate" type="date" class="px-3 py-2 border border-slate-300 rounded-lg text-sm" title="Sampai Tanggal" />
-      <select
-        v-model.number="filters.limit"
+      <BaseSelect
+        v-model="filters.limit"
+        :options="[10, 20, 50, 100].map((n) => ({ label: `${n} / hal`, value: n }))"
         @change="filters.page = 1"
-        class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
-        title="Jumlah data per halaman"
-      >
-        <option v-for="opt in [10, 20, 50, 100]" :key="opt" :value="opt">{{ opt }} / hal</option>
-      </select>
+      />
     </div>
 
     <div v-if="pending" class="text-center py-12 text-slate-500">Memuat log perubahan stok...</div>

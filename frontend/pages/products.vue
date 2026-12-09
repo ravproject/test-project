@@ -18,18 +18,20 @@
         placeholder="Cari nama produk, SKU, atau barcode..."
         class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm"
       />
-      <select v-model="filters.inStockOnly" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
-        <option value="false">Semua Status Stok</option>
-        <option value="true">Hanya Stok Tersedia</option>
-      </select>
-      <select
-        v-model.number="filters.limit"
+      <BaseSelect
+        v-model="filters.inStockOnly"
+        :options="[
+          { label: 'Semua Status Stok', value: 'false' },
+          { label: 'Hanya Stok Tersedia', value: 'true' },
+        ]"
+        class="sm:w-48"
+      />
+      <BaseSelect
+        v-model="filters.limit"
+        :options="[10, 20, 50, 100].map((n) => ({ label: `${n} / hal`, value: n }))"
         @change="filters.page = 1"
-        class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
-        title="Jumlah data per halaman"
-      >
-        <option v-for="opt in [10, 20, 50, 100]" :key="opt" :value="opt">{{ opt }} / hal</option>
-      </select>
+        class="sm:w-32"
+      />
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
