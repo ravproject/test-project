@@ -109,6 +109,7 @@
       :editing-id="editingId"
       :saving="saving"
       :form="form"
+      :errors="formErrors"
       @close="showModal = false"
       @save="saveProduct"
       @add-variant="addVariant"
@@ -149,6 +150,7 @@ const meta = computed(() => data.value?.meta || { page: 1, totalPages: 1, total:
 const showModal = ref(false);
 const editingId = ref<string | null>(null);
 const saving = ref(false);
+const formErrors = ref<{ name?: string; variants?: Record<number, { sku?: string }> }>({});
 
 const form = ref({
   name: '',
@@ -159,6 +161,7 @@ const form = ref({
 
 const openCreateModal = () => {
   editingId.value = null;
+  formErrors.value = {};
   form.value = {
     name: '',
     description: '',
@@ -170,6 +173,7 @@ const openCreateModal = () => {
 
 const openEditModal = (p: any) => {
   editingId.value = p.id;
+  formErrors.value = {};
   form.value = {
     name: p.name,
     description: p.description || '',
@@ -200,14 +204,22 @@ const addVariant = () => {
 };
 
 const saveProduct = async () => {
+  const nextErrors: { name?: string; variants?: Record<number, { sku?: string }> } = {};
   if (!form.value.name.trim()) {
-    await showAlert('Nama Produk wajib diisi.', 'Validasi');
-    return;
+    nextErrors.name = 'Nama Produk wajib diisi.';
   }
-  if (form.value.variants.some((v: any) => !v.sku?.trim())) {
-    await showAlert('SKU pada setiap varian wajib diisi.', 'Validasi');
-    return;
+  const variantErrors: Record<number, { sku?: string }> = {};
+  form.value.variants.forEach((v: any, idx: number) => {
+    if (!v.sku?.trim()) {
+      variantErrors[idx] = { sku: 'SKU wajib diisi.' };
+    }
+  });
+  if (Object.keys(variantErrors).length > 0) {
+    nextErrors.variants = variantErrors;
   }
+  formErrors.value = nextErrors;
+  if (nextErrors.name || nextErrors.variants) return;
+
   saving.value = true;
   try {
     const payload = {

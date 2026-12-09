@@ -10,7 +10,12 @@
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Produk *</label>
-          <input v-model="form.name" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          <input
+            v-model="form.name"
+            type="text"
+            :class="['w-full px-3 py-2 border rounded-lg text-sm', errors?.name ? 'border-rose-500 focus:ring-rose-500' : 'border-slate-300']"
+          />
+          <p v-if="errors?.name" class="text-xs text-rose-600 mt-1">{{ errors.name }}</p>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi</label>
@@ -73,7 +78,14 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
               <div>
                 <label class="text-[11px] text-slate-500">SKU *</label>
-                <input v-model="v.sku" type="text" class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs" />
+                <input
+                  v-model="v.sku"
+                  type="text"
+                  :class="['w-full px-2 py-1.5 border rounded text-xs', errors?.variants?.[idx]?.sku ? 'border-rose-500 focus:ring-rose-500' : 'border-slate-300']"
+                />
+                <p v-if="errors?.variants?.[idx]?.sku" class="text-[11px] text-rose-600 mt-0.5">
+                  {{ errors.variants[idx].sku }}
+                </p>
               </div>
               <div>
                 <label class="text-[11px] text-slate-500">Barcode</label>
@@ -156,6 +168,7 @@ const props = defineProps<{
   editingId: string | null;
   saving: boolean;
   form: any;
+  errors?: { name?: string; variants?: Record<number, { sku?: string }> };
 }>();
 
 defineEmits(['close', 'save', 'add-variant']);
