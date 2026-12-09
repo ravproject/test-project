@@ -138,6 +138,7 @@ const newOpnameDate = ref(new Date().toISOString().slice(0, 10));
 
 const { data: opnames, refresh } = await useFetch<any[]>(() => `${config.public.apiBase}/api/stock-opnames`, {
   headers: authHeaders,
+  deep: true,
 });
 
 const createOpname = async () => {
@@ -149,27 +150,37 @@ const createOpname = async () => {
       body: { opnameDate: newOpnameDate.value },
     });
     await refresh();
+  } catch (err: any) {
+    alert(err?.data?.message || 'Gagal membuat sesi opname');
   } finally {
     creating.value = false;
   }
 };
 
 const updateOpnameDate = async (id: string, opnameDate: string) => {
-  await $fetch(`${config.public.apiBase}/api/stock-opnames/${id}`, {
-    method: 'PUT',
-    headers: authHeaders.value,
-    body: { opnameDate },
-  });
-  await refresh();
+  try {
+    await $fetch(`${config.public.apiBase}/api/stock-opnames/${id}`, {
+      method: 'PUT',
+      headers: authHeaders.value,
+      body: { opnameDate },
+    });
+    await refresh();
+  } catch (err: any) {
+    alert(err?.data?.message || 'Gagal mengubah tanggal opname');
+  }
 };
 
 const deleteOpname = async (id: string) => {
   if (!confirm('Yakin ingin menghapus sesi opname DRAFT ini?')) return;
-  await $fetch(`${config.public.apiBase}/api/stock-opnames/${id}`, {
-    method: 'DELETE',
-    headers: authHeaders.value,
-  });
-  await refresh();
+  try {
+    await $fetch(`${config.public.apiBase}/api/stock-opnames/${id}`, {
+      method: 'DELETE',
+      headers: authHeaders.value,
+    });
+    await refresh();
+  } catch (err: any) {
+    alert(err?.data?.message || 'Gagal menghapus sesi opname');
+  }
 };
 
 const saveDraft = async (op: any) => {

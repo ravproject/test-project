@@ -295,10 +295,34 @@ const saveEditOrder = async () => {
 
 const deleteOrder = async (id: string) => {
   if (!confirm('Yakin ingin menghapus transaksi ini? Stok produk akan dikembalikan.')) return;
-  await $fetch(`${config.public.apiBase}/api/orders/${id}`, {
-    method: 'DELETE',
-    headers: authHeaders.value,
-  });
-  await refresh();
+  try {
+    await $fetch(`${config.public.apiBase}/api/orders/${id}`, {
+      method: 'DELETE',
+      headers: authHeaders.value,
+    });
+    await refresh();
+  } catch (err: any) {
+    alert(err?.data?.message || 'Gagal menghapus transaksi');
+  }
 };
 </script>
+
+<style>
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #pos-receipt-overlay,
+  #pos-receipt-overlay * {
+    visibility: visible !important;
+  }
+  #pos-receipt-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    background: #fff !important;
+  }
+}
+</style>
