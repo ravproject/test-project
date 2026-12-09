@@ -106,11 +106,17 @@ test.describe('MiniPOS E2E Suite (Positive & Negative)', () => {
     await page.getByRole('button', { name: /10 \/ hal/i }).click();
     await page.getByRole('button', { name: '20 / hal' }).click();
 
+    // Edit product
+    await page.getByTitle('Edit Produk').first().click();
+    await modal.locator('input[type="text"]').first().fill(`Produk E2E ${uniqueSku} Edited`);
+    await modal.getByRole('button', { name: 'Simpan Produk' }).click();
+    await expect(page.getByText(`Produk E2E ${uniqueSku} Edited`)).toBeVisible();
+
     // Delete via AppDialogModal
     await page.getByTitle('Hapus Produk').first().click();
     await expect(page.getByText('Yakin ingin menghapus produk ini?')).toBeVisible();
     await page.getByRole('button', { name: 'Ya, Lanjutkan' }).click();
-    await expect(page.getByText(`Produk E2E ${uniqueSku}`)).toHaveCount(0);
+    await expect(page.getByText(`Produk E2E ${uniqueSku} Edited`)).toHaveCount(0);
   });
 
   test('4. Stock Opname: create with date, update physical stock, save draft, and delete draft', async ({ page }) => {
@@ -147,6 +153,14 @@ test.describe('MiniPOS E2E Suite (Positive & Negative)', () => {
       await printBtn.click();
       await expect(page.locator('#pos-receipt')).toBeVisible();
       await page.getByRole('button', { name: 'Tutup' }).click();
+
+      // Edit & Delete first order
+      await page.getByTitle('Edit Transaksi').first().click();
+      await expect(page.getByText(/Edit Transaksi/i)).toBeVisible();
+      await page.getByRole('button', { name: 'Simpan Perubahan' }).click();
+      await page.getByTitle('Hapus Transaksi').first().click();
+      await expect(page.getByText(/Yakin ingin menghapus transaksi ini/i)).toBeVisible();
+      await page.getByRole('button', { name: 'Ya, Lanjutkan' }).click();
     }
 
     // Logs page & filters
