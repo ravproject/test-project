@@ -22,6 +22,7 @@
   },
   "devDependencies": {
     "@nuxtjs/tailwindcss": "^6.14.0",
+    "@playwright/test": "^1.65.2",
     "@vitest/coverage-v8": "^5.1.2",
     "shadcn-nuxt": "^2.9.0",
     "vitest": "^5.1.2"
