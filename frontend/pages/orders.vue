@@ -293,7 +293,10 @@ const saveEditOrder = async () => {
       headers: authHeaders.value,
       body: {
         paymentMethod: editForm.value.paymentMethod,
-        items: editForm.value.items.map((i) => ({ variantId: i.variantId, quantity: i.quantity })),
+        items: editForm.value.items.map((i) => ({
+          variantId: i.variantId,
+          quantity: Math.max(1, Math.trunc(Number(i.quantity) || 1)),
+        })),
       },
     });
     editingOrder.value = null;

@@ -191,7 +191,7 @@ const saveDraft = async (op: any) => {
     body: {
       items: op.items.map((i: any) => ({
         variantId: i.variantId,
-        physicalStock: i.physicalStock,
+        physicalStock: Math.max(0, Math.trunc(Number(i.physicalStock) || 0)),
         notes: i.notes,
       })),
     },
@@ -208,7 +208,7 @@ const finalizeOpname = async (op: any) => {
     body: {
       items: op.items.map((i: any) => ({
         variantId: i.variantId,
-        physicalStock: i.physicalStock,
+        physicalStock: Math.max(0, Math.trunc(Number(i.physicalStock) || 0)),
         notes: i.notes,
       })),
     },
