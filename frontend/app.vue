@@ -6,7 +6,7 @@
           <div class="flex items-center gap-6">
             <NuxtLink to="/" class="flex items-center gap-2 text-xl font-bold text-indigo-600 tracking-tight">
               <ShoppingBag class="w-6 h-6" />
-              <span>MiniPOS<span class="text-slate-800">Inventory</span></span>
+              <span>MiniPOS</span>
             </NuxtLink>
             <div class="flex gap-1.5">
               <NuxtLink
