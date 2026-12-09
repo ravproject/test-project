@@ -138,6 +138,28 @@
               <span>{{ loading ? 'Memproses...' : 'Masuk ke Dashboard' }}</span>
             </button>
           </form>
+
+          <div class="pt-4 border-t border-slate-100 space-y-2.5">
+            <p class="text-[11px] text-center text-slate-400 font-medium">Login cepat (Demo)</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                @click="quickLogin('admin', 'admin123')"
+                :disabled="loading"
+                class="py-2 px-3 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition disabled:opacity-50"
+              >
+                Masuk sebagai Admin
+              </button>
+              <button
+                type="button"
+                @click="quickLogin('staff', 'staff123')"
+                :disabled="loading"
+                class="py-2 px-3 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition disabled:opacity-50"
+              >
+                Masuk sebagai Staff
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -186,5 +208,11 @@ const handleLogin = async () => {
   } finally {
     loading.value = false;
   }
+};
+
+const quickLogin = async (u: string, p: string) => {
+  username.value = u;
+  password.value = p;
+  await handleLogin();
 };
 </script>
