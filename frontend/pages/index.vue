@@ -324,7 +324,7 @@ const authHeaders = computed(() => (tokenCookie.value ? { Authorization: `Bearer
 const userCookie = useCookie<{ username: string; role: string } | null>('auth_user');
 const search = ref('');
 const barcodeInput = ref('');
-const viewMode = ref<'grid' | 'list'>('grid');
+const viewMode = useCookie<'grid' | 'list'>('catalog_view_mode', { default: () => 'grid' });
 
 const resolveImageUrl = (url?: string) => {
   if (!url) return 'https://placehold.co/600x400?text=No+Image';
