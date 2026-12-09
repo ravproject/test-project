@@ -115,8 +115,8 @@
               <span>{{ new Date(receiptOrder.createdAt).toLocaleString('id-ID') }}</span>
             </div>
             <div class="flex justify-between">
-              <span>Bayar:</span>
-              <span class="font-semibold">{{ receiptOrder.paymentMethod || 'CASH' }}</span>
+              <span>Kasir:</span>
+              <span>{{ userCookie?.username || 'Kasir' }}</span>
             </div>
           </div>
 
@@ -125,21 +125,31 @@
               <div class="font-semibold">
                 {{ item.variant?.product?.name || 'Produk' }} ({{ item.variant?.name }})
               </div>
-              <div class="flex justify-between text-slate-700">
+              <div class="flex justify-between pl-1">
                 <span>{{ item.quantity }} x {{ formatRp(Number(item.unitPrice)) }}</span>
                 <span>{{ formatRp(Number(item.subtotal)) }}</span>
               </div>
             </div>
           </div>
 
-          <div class="py-2 flex justify-between text-xs font-bold border-b border-dashed border-slate-400">
-            <span>TOTAL</span>
-            <span>{{ formatRp(Number(receiptOrder.totalAmount)) }}</span>
+          <div class="py-2 space-y-1 border-b border-dashed border-slate-400">
+            <div class="flex justify-between text-xs font-bold">
+              <span>TOTAL</span>
+              <span>Rp {{ formatRp(Number(receiptOrder.totalAmount)) }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span>BAYAR</span>
+              <span>{{ receiptOrder.paymentMethod || 'CASH' }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span>STATUS</span>
+              <span>LUNAS</span>
+            </div>
           </div>
 
-          <div class="pt-3 text-center text-[10px] text-slate-600">
-            <div>Terima kasih atas kunjungan Anda!</div>
-            <div>Barang yang sudah dibeli tidak dapat ditukar.</div>
+          <div class="text-center pt-2 space-y-0.5 text-[10px] text-slate-600">
+            <div>TERIMA KASIH</div>
+            <div>Barang yang sudah dibeli tidak dapat ditukar/dikembalikan</div>
           </div>
 
           <div class="mt-4 flex gap-2 print:hidden">
@@ -232,6 +242,7 @@ import { formatRp } from '~/utils/pricing';
 
 const config = useRuntimeConfig();
 const tokenCookie = useCookie<string | null>('auth_token');
+const userCookie = useCookie<{ username: string; role: string } | null>('auth_user');
 const authHeaders = computed(() => (tokenCookie.value ? { Authorization: `Bearer ${tokenCookie.value}` } : {}));
 
 const filters = ref({
