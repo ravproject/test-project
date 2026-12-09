@@ -1,0 +1,88 @@
+<template>
+  <div v-if="show" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold">{{ editingId ? 'Edit Produk' : 'Tambah Produk Baru' }}</h2>
+        <button @click="$emit('close')" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Produk *</label>
+          <input v-model="form.name" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi</label>
+          <textarea v-model="form.description" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">URL Gambar Produk</label>
+          <input v-model="form.imageUrl" type="text" placeholder="https://..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+        </div>
+
+        <div class="pt-2">
+          <div class="flex justify-between items-center mb-2">
+            <label class="text-xs font-semibold text-slate-700">Varian, Harga & Diskon</label>
+            <button @click="$emit('add-variant')" type="button" class="text-xs text-indigo-600 font-semibold hover:underline">
+              + Tambah Varian
+            </button>
+          </div>
+
+          <div v-for="(v, idx) in form.variants" :key="idx" class="p-3 bg-slate-50 rounded-lg border border-slate-200 mb-2 space-y-2">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <div>
+                <label class="text-[11px] text-slate-500">SKU *</label>
+                <input v-model="v.sku" type="text" class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs" />
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-500">Nama Varian</label>
+                <input v-model="v.name" type="text" placeholder="Default / Merah - L" class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs" />
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-500">Stok</label>
+                <input v-model.number="v.stock" type="number" min="0" class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs" />
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-500">Harga (Rp)</label>
+                <input v-model.number="v.price" type="number" min="0" class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs" />
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-500">Tipe Diskon</label>
+                <select v-model="v.discountType" class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs bg-white">
+                  <option value="NONE">Tidak Ada</option>
+                  <option value="PERCENTAGE">Persentase (%)</option>
+                  <option value="FIXED">Nominal (Rp)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-500">Nilai Diskon</label>
+                <input v-model.number="v.discountValue" type="number" min="0" class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs" />
+              </div>
+            </div>
+            <button v-if="form.variants.length > 1" @click="form.variants.splice(idx, 1)" class="text-xs text-rose-600 hover:underline">
+              Hapus Varian
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+        <button @click="$emit('close')" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
+        <button @click="$emit('save')" :disabled="saving" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">
+          {{ saving ? 'Menyimpan...' : 'Simpan Produk' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+defineProps<{
+  show: boolean;
+  editingId: string | null;
+  saving: boolean;
+  form: any;
+}>();
+
+defineEmits(['close', 'save', 'add-variant']);
+</script>

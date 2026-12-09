@@ -1,0 +1,165 @@
+<template>
+  <div class="space-y-6">
+    <div class="flex justify-between items-center">
+      <h1 class="text-2xl font-bold text-slate-900">Kelola Produk</h1>
+      <button
+        @click="openCreateModal"
+        class="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 transition"
+      >
+        + Tambah Produk
+      </button>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+          <tr>
+            <th class="px-4 py-3 font-semibold">Produk</th>
+            <th class="px-4 py-3 font-semibold">Varian & SKU</th>
+            <th class="px-4 py-3 font-semibold">Harga & Diskon</th>
+            <th class="px-4 py-3 font-semibold">Total Stok</th>
+            <th class="px-4 py-3 font-semibold text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr v-for="p in products" :key="p.id" class="hover:bg-slate-50">
+            <td class="px-4 py-3 flex items-center gap-3">
+              <img
+                :src="p.images?.[0]?.url || 'https://placehold.co/100x100?text=No+Img'"
+                class="w-12 h-12 rounded-lg object-cover border border-slate-200"
+              />
+              <div>
+                <p class="font-semibold text-slate-900">{{ p.name }}</p>
+                <p class="text-xs text-slate-500 line-clamp-1">{{ p.description }}</p>
+              </div>
+            </td>
+            <td class="px-4 py-3">
+              <div v-for="v in p.variants" :key="v.id" class="text-xs mb-1">
+                <span class="font-medium">{{ v.name }}</span>
+                <span class="text-slate-400"> ({{ v.sku }})</span>
+              </div>
+            </td>
+            <td class="px-4 py-3">
+              <div v-for="v in p.variants" :key="v.id" class="text-xs mb-1">
+                <span class="font-semibold text-indigo-600">Rp {{ formatRp(v.finalPrice) }}</span>
+                <span v-if="v.discountType !== 'NONE' && v.discountValue > 0" class="text-rose-500 ml-1">
+                  ({{ v.discountType === 'PERCENTAGE' ? `-${v.discountValue}%` : `-Rp ${formatRp(v.discountValue)}` }})
+                </span>
+              </div>
+            </td>
+            <td class="px-4 py-3">
+              <div v-for="v in p.variants" :key="v.id" class="text-xs mb-1">{{ v.stock }} pcs</div>
+            </td>
+            <td class="px-4 py-3 text-right space-x-2">
+              <button @click="openEditModal(p)" class="text-indigo-600 hover:underline font-medium">Edit</button>
+              <button @click="deleteProduct(p.id)" class="text-rose-600 hover:underline font-medium">Hapus</button>
+            </td>
+          </tr>
+          <tr v-if="!products.length">
+            <td colspan="5" class="px-4 py-8 text-center text-slate-500">Belum ada data produk.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ProductFormModal
+      :show="showModal"
+      :editing-id="editingId"
+      :saving="saving"
+      :form="form"
+      @close="showModal = false"
+      @save="saveProduct"
+      @add-variant="addVariant"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { formatRp } from '~/utils/pricing';
+
+const config = useRuntimeConfig();
+const tokenCookie = useCookie<string | null>('auth_token');
+const authHeaders = computed(() => (tokenCookie.value ? { Authorization: `Bearer ${tokenCookie.value}` } : {}));
+const { data, refresh } = await useFetch<any>(() => `${config.public.apiBase}/api/products`, {
+  headers: authHeaders,
+});
+const products = computed(() => data.value?.data || []);
+
+const showModal = ref(false);
+const editingId = ref<string | null>(null);
+const saving = ref(false);
+
+const form = ref({
+  name: '',
+  description: '',
+  imageUrl: '',
+  variants: [{ sku: '', name: 'Default', price: 0, discountType: 'NONE', discountValue: 0, stock: 0 }],
+});
+
+const openCreateModal = () => {
+  editingId.value = null;
+  form.value = {
+    name: '',
+    description: '',
+    imageUrl: '',
+    variants: [{ sku: `SKU-${Date.now().toString().slice(-4)}`, name: 'Default', price: 10000, discountType: 'NONE', discountValue: 0, stock: 10 }],
+  };
+  showModal.value = true;
+};
+
+const openEditModal = (p: any) => {
+  editingId.value = p.id;
+  form.value = {
+    name: p.name,
+    description: p.description || '',
+    imageUrl: p.images?.[0]?.url || '',
+    variants: p.variants.map((v: any) => ({
+      sku: v.sku,
+      name: v.name,
+      price: v.price,
+      discountType: v.discountType,
+      discountValue: v.discountValue,
+      stock: v.stock,
+    })),
+  };
+  showModal.value = true;
+};
+
+const addVariant = () => {
+  form.value.variants.push({
+    sku: `SKU-${Date.now().toString().slice(-4)}`,
+    name: '',
+    price: 0,
+    discountType: 'NONE',
+    discountValue: 0,
+    stock: 0,
+  });
+};
+
+const saveProduct = async () => {
+  saving.value = true;
+  try {
+    const payload = {
+      name: form.value.name,
+      description: form.value.description,
+      images: form.value.imageUrl ? [{ url: form.value.imageUrl, isPrimary: true }] : [],
+      variants: form.value.variants,
+    };
+    if (editingId.value) {
+      await $fetch(`${config.public.apiBase}/api/products/${editingId.value}`, { method: 'PUT', headers: authHeaders.value, body: payload });
+    } else {
+      await $fetch(`${config.public.apiBase}/api/products`, { method: 'POST', headers: authHeaders.value, body: payload });
+    }
+    showModal.value = false;
+    await refresh();
+  } finally {
+    saving.value = false;
+  }
+};
+
+const deleteProduct = async (id: string) => {
+  if (!confirm('Yakin ingin menghapus produk ini?')) return;
+  await $fetch(`${config.public.apiBase}/api/products/${id}`, { method: 'DELETE', headers: authHeaders.value });
+  await refresh();
+};
+</script>

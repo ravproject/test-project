@@ -1,0 +1,37 @@
+# Coding Rules & Standards
+
+Dokumen ini berisi aturan wajib penulisan kode (*coding rules*) untuk seluruh developer pada project **Mini-POS & Inventory (NestJS + Nuxt.js)**.
+
+---
+
+## 1. File & Function Size
+- **Maksimal 200 Baris per File**: Setiap file kode (`.ts`, `.vue`) **tidak boleh melebihi 200 baris**. Jika melebihi batas, pecah menjadi *sub-component*, *helper*, atau *service* terpisah.
+- **Fungsi Pendek & Fokus**: Satu fungsi hanya melakukan satu tugas (*Single Responsibility*). Gunakan *early return* untuk menghindari *nested `if`* yang dalam.
+
+---
+
+## 2. Comments (Komentar Kode)
+- **Hanya Jika Diperlukan**: Jangan menulis komentar yang hanya mengulang apa yang sudah jelas dari nama fungsi/variabel.
+- **Singkat, Padat, Jelas**: Tulis komentar untuk menjelaskan **mengapa** (misal: alasan *atomic lock* atau *edge case* bisnis), bukan **apa** yang dilakukan kode.
+
+---
+
+## 3. Type Safety & Validation
+- **Strict TypeScript**: Hindari penggunaan `any` sebisa mungkin; definisikan `interface` atau `type` yang jelas.
+- **Validasi Input**: Setiap endpoint NestJS wajib menggunakan DTO dengan `class-validator`.
+
+---
+
+## 4. Error Handling & Clean Architecture
+- **No Silent Failures**: Selalu lempar exception yang spesifik (`BadRequestException`, `NotFoundException`, `ForbiddenException`).
+- **Separation of Concerns**:
+  - `Controller`: Routing & validasi DTO.
+  - `Service`: *Business logic* & transaksi database.
+  - `Utils / Composables`: Logika murni yang *reusable* dan mudah di-unit test.
+
+
+---
+
+## Aturan Git & Branching
+- **Wajib Branch Baru**: Setiap kali membuat fitur baru, perbaikan bug, refactoring, atau perubahan lainnya, **wajib membuat branch baru** dari `main` (misalnya `feat/nama-fitur`, `fix/nama-perbaikan`, atau `chore/nama-tugas`).
+- **Dilarang Push Langsung ke `main`**: Jangan pernah melakukan commit atau `git push` langsung ke branch `main`. Semua perubahan harus melalui branch terpisah terlebih dahulu sebelum digabungkan ke `main`.

@@ -1,0 +1,161 @@
+<template>
+  <div class="space-y-6">
+    <div class="flex justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">Stock Opname</h1>
+        <p class="text-sm text-slate-500">Rekonsiliasi stok sistem dengan stok fisik gudang.</p>
+      </div>
+      <button
+        @click="createOpname"
+        :disabled="creating"
+        class="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 disabled:bg-slate-400 transition"
+      >
+        {{ creating ? 'Membuat...' : '+ Buat Sesi Opname Baru' }}
+      </button>
+    </div>
+
+    <div v-if="!opnames?.length" class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-500">
+      Belum ada sesi Stock Opname. Klik tombol di atas untuk memulai.
+    </div>
+
+    <div v-for="op in opnames" :key="op.id" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <span class="font-bold text-slate-900">{{ op.opnameNumber }}</span>
+          <span
+            :class="[
+              'ml-2 text-xs font-semibold px-2.5 py-0.5 rounded-full',
+              op.status === 'COMPLETED' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700',
+            ]"
+          >
+            {{ op.status }}
+          </span>
+        </div>
+
+        <div v-if="op.status === 'DRAFT'" class="flex gap-2">
+          <button
+            @click="saveDraft(op)"
+            class="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
+          >
+            Simpan Draft
+          </button>
+          <button
+            @click="finalizeOpname(op)"
+            class="px-3 py-1.5 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
+          >
+            Finalize & Sesuaikan Stok
+          </button>
+        </div>
+      </div>
+
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-slate-200 text-slate-600 bg-white">
+          <tr>
+            <th class="px-4 py-2.5 font-semibold">Produk & Varian (SKU)</th>
+            <th class="px-4 py-2.5 font-semibold">Stok Sistem</th>
+            <th class="px-4 py-2.5 font-semibold">Stok Fisik</th>
+            <th class="px-4 py-2.5 font-semibold">Selisih</th>
+            <th class="px-4 py-2.5 font-semibold">Catatan</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr v-for="item in op.items" :key="item.id">
+            <td class="px-4 py-2.5">
+              <p class="font-medium text-slate-900">{{ item.variant?.product?.name }}</p>
+              <p class="text-xs text-slate-500">{{ item.variant?.name }} ({{ item.variant?.sku }})</p>
+            </td>
+            <td class="px-4 py-2.5 font-medium">{{ item.systemStock }}</td>
+            <td class="px-4 py-2.5">
+              <input
+                v-if="op.status === 'DRAFT'"
+                v-model.number="item.physicalStock"
+                type="number"
+                min="0"
+                class="w-24 px-2 py-1 border border-slate-300 rounded text-sm"
+              />
+              <span v-else class="font-semibold">{{ item.physicalStock }}</span>
+            </td>
+            <td class="px-4 py-2.5 font-bold">
+              <span
+                :class="[
+                  item.physicalStock - item.systemStock > 0
+                    ? 'text-emerald-600'
+                    : item.physicalStock - item.systemStock < 0
+                      ? 'text-rose-600'
+                      : 'text-slate-400',
+                ]"
+              >
+                {{ item.physicalStock - item.systemStock > 0 ? '+' : '' }}{{ item.physicalStock - item.systemStock }}
+              </span>
+            </td>
+            <td class="px-4 py-2.5">
+              <input
+                v-if="op.status === 'DRAFT'"
+                v-model="item.notes"
+                type="text"
+                placeholder="Alasan selisih..."
+                class="w-full px-2 py-1 border border-slate-300 rounded text-xs"
+              />
+              <span v-else class="text-xs text-slate-500">{{ item.notes || '-' }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+const config = useRuntimeConfig();
+const tokenCookie = useCookie<string | null>('auth_token');
+const authHeaders = computed(() => (tokenCookie.value ? { Authorization: `Bearer ${tokenCookie.value}` } : {}));
+const creating = ref(false);
+
+const { data: opnames, refresh } = await useFetch<any[]>(() => `${config.public.apiBase}/api/stock-opnames`, {
+  headers: authHeaders,
+});
+
+const createOpname = async () => {
+  creating.value = true;
+  try {
+    await $fetch(`${config.public.apiBase}/api/stock-opnames`, { method: 'POST', headers: authHeaders.value, body: {} });
+    await refresh();
+  } finally {
+    creating.value = false;
+  }
+};
+
+const saveDraft = async (op: any) => {
+  await $fetch(`${config.public.apiBase}/api/stock-opnames/${op.id}/items`, {
+    method: 'PUT',
+    headers: authHeaders.value,
+    body: {
+      items: op.items.map((i: any) => ({
+        variantId: i.variantId,
+        physicalStock: i.physicalStock,
+        notes: i.notes,
+      })),
+    },
+  });
+  alert('Draft Stock Opname tersimpan!');
+  await refresh();
+};
+
+const finalizeOpname = async (op: any) => {
+  if (!confirm('Yakin finalize? Stok sistem akan langsung disesuaikan dengan stok fisik.')) return;
+  await $fetch(`${config.public.apiBase}/api/stock-opnames/${op.id}/items`, {
+    method: 'PUT',
+    headers: authHeaders.value,
+    body: {
+      items: op.items.map((i: any) => ({
+        variantId: i.variantId,
+        physicalStock: i.physicalStock,
+        notes: i.notes,
+      })),
+    },
+  });
+  await $fetch(`${config.public.apiBase}/api/stock-opnames/${op.id}/finalize`, { method: 'POST', headers: authHeaders.value });
+  alert('Stock Opname selesai! Stok sistem telah diperbarui.');
+  await refresh();
+};
+</script>
