@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-slate-50 text-slate-800">
+  <div :class="route.path === '/login' ? 'h-screen overflow-hidden bg-slate-50 text-slate-800' : 'min-h-screen bg-slate-50 text-slate-800'">
     <nav v-if="route.path !== '/login'" class="bg-white/90 backdrop-blur border-b border-slate-200 sticky top-0 z-20 shadow-sm">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16 items-center">
