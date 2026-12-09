@@ -1,17 +1,15 @@
 <template>
   <div class="space-y-6">
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-      <div>
-        <h1 class="text-2xl font-bold text-slate-900">Log Perubahan Stok</h1>
-        <p class="text-sm text-slate-500">Rekam jejak penambahan, penjualan, edit transaksi, dan penyesuaian opname.</p>
-      </div>
-      <button
-        @click="refresh()"
-        class="px-3 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-50"
-      >
-        Refresh
-      </button>
-    </div>
+    <PageHeader title="Log Perubahan Stok" subtitle="Rekam jejak penambahan, penjualan, edit transaksi, dan penyesuaian opname.">
+      <template #actions>
+        <button
+          @click="refresh()"
+          class="px-3 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-50"
+        >
+          Refresh
+        </button>
+      </template>
+    </PageHeader>
 
     <div class="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
       <input
