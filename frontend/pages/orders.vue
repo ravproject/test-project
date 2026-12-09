@@ -1,17 +1,15 @@
 <template>
   <div class="space-y-6">
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-      <div>
-        <h1 class="text-2xl font-bold text-slate-900">Riwayat Transaksi</h1>
-        <p class="text-sm text-slate-500">Daftar transaksi penjualan yang telah selesai.</p>
-      </div>
-      <button
-        @click="refresh()"
-        class="px-3 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-50"
-      >
-        Refresh
-      </button>
-    </div>
+    <PageHeader title="Riwayat Transaksi" subtitle="Daftar transaksi penjualan yang telah selesai.">
+      <template #actions>
+        <button
+          @click="refresh()"
+          class="px-3 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-50"
+        >
+          Refresh
+        </button>
+      </template>
+    </PageHeader>
 
     <!-- Filter Pendukung -->
     <div class="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -88,87 +86,7 @@
       </table>
     </div>
 
-    <!-- Modal Struk Thermal 58mm -->
-    <Teleport to="body">
-      <div
-        v-if="receiptOrder"
-        id="pos-receipt-overlay"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 print:static print:bg-white print:p-0"
-      >
-        <div
-          id="pos-receipt"
-          class="bg-white rounded-xl shadow-xl w-full max-w-[300px] p-5 font-mono text-[11px] leading-tight text-slate-900 print:shadow-none print:rounded-none print:w-[58mm] print:max-w-none print:p-2"
-        >
-          <div class="text-center space-y-0.5 pb-2 border-b border-dashed border-slate-400">
-            <div class="text-sm font-bold tracking-wide uppercase">MINIPOS STORE</div>
-            <div>Jl. Contoh Raya No. 123</div>
-            <div>Telp: (021) 555-0199</div>
-          </div>
-
-          <div class="py-2 space-y-0.5 border-b border-dashed border-slate-400">
-            <div class="flex justify-between">
-              <span>No:</span>
-              <span class="font-semibold">{{ receiptOrder.orderNumber }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span>Tgl:</span>
-              <span>{{ new Date(receiptOrder.createdAt).toLocaleString('id-ID') }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span>Kasir:</span>
-              <span>{{ userCookie?.username || 'Kasir' }}</span>
-            </div>
-          </div>
-
-          <div class="py-2 space-y-1.5 border-b border-dashed border-slate-400">
-            <div v-for="item in receiptOrder.items" :key="item.id">
-              <div class="font-semibold">
-                {{ item.variant?.product?.name || 'Produk' }} ({{ item.variant?.name }})
-              </div>
-              <div class="flex justify-between pl-1">
-                <span>{{ item.quantity }} x {{ formatRp(Number(item.unitPrice)) }}</span>
-                <span>{{ formatRp(Number(item.subtotal)) }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="py-2 space-y-1 border-b border-dashed border-slate-400">
-            <div class="flex justify-between text-xs font-bold">
-              <span>TOTAL</span>
-              <span>Rp {{ formatRp(Number(receiptOrder.totalAmount)) }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span>BAYAR</span>
-              <span>{{ receiptOrder.paymentMethod || 'CASH' }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span>STATUS</span>
-              <span>LUNAS</span>
-            </div>
-          </div>
-
-          <div class="text-center pt-2 space-y-0.5 text-[10px] text-slate-600">
-            <div>TERIMA KASIH</div>
-            <div>Barang yang sudah dibeli tidak dapat ditukar/dikembalikan</div>
-          </div>
-
-          <div class="mt-4 flex gap-2 print:hidden">
-            <button
-              @click="printReceipt"
-              class="flex-1 py-2 bg-indigo-600 text-white font-sans text-xs font-semibold rounded-lg hover:bg-indigo-700"
-            >
-              Cetak Struk
-            </button>
-            <button
-              @click="receiptOrder = null"
-              class="flex-1 py-2 bg-slate-100 text-slate-700 font-sans text-xs font-semibold rounded-lg hover:bg-slate-200"
-            >
-              Tutup
-            </button>
-          </div>
-        </div>
-      </div>
-    </Teleport>
+    <ReceiptModal :order="receiptOrder" :cashier-name="userCookie?.username" @close="receiptOrder = null" />
 
     <!-- Modal Edit Transaksi -->
     <Teleport to="body">

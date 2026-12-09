@@ -1,11 +1,7 @@
 <template>
   <div class="space-y-6">
-    <div class="flex justify-between items-center">
-      <div>
-        <h1 class="text-2xl font-bold text-slate-900">Stock Opname</h1>
-        <p class="text-sm text-slate-500">Rekonsiliasi stok sistem dengan stok fisik gudang.</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
+    <PageHeader title="Stock Opname" subtitle="Rekonsiliasi stok sistem dengan stok fisik gudang.">
+      <template #actions>
         <input
           v-model="newOpnameDate"
           type="date"
@@ -19,8 +15,8 @@
         >
           {{ creating ? 'Membuat...' : '+ Buat Sesi Opname Baru' }}
         </button>
-      </div>
-    </div>
+      </template>
+    </PageHeader>
 
     <div v-if="!opnames?.length" class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-500">
       Belum ada sesi Stock Opname. Klik tombol di atas untuk memulai.

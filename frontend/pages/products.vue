@@ -1,14 +1,15 @@
 <template>
   <div class="space-y-6">
-    <div class="flex justify-between items-center">
-      <h1 class="text-2xl font-bold text-slate-900">Kelola Produk</h1>
-      <button
-        @click="openCreateModal"
-        class="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 transition"
-      >
-        + Tambah Produk
-      </button>
-    </div>
+    <PageHeader title="Kelola Produk" subtitle="Tambah, ubah, dan kelola varian serta stok produk.">
+      <template #actions>
+        <button
+          @click="openCreateModal"
+          class="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 transition"
+        >
+          + Tambah Produk
+        </button>
+      </template>
+    </PageHeader>
 
     <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
       <table class="w-full text-left text-sm">
