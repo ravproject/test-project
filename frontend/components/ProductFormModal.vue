@@ -85,7 +85,7 @@
               </div>
               <div>
                 <label class="text-[11px] text-slate-500">Stok</label>
-                <input v-model.number="v.stock" type="number" min="0" class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs" />
+                <input v-model.number="v.stock" type="number" class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs" />
               </div>
               <div>
                 <label class="text-[11px] text-slate-500">Harga (Rp)</label>
@@ -126,8 +126,6 @@
                   v-else
                   v-model.number="v.discountValue"
                   type="number"
-                  min="0"
-                  max="100"
                   class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs"
                 />
               </div>

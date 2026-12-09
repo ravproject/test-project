@@ -149,7 +149,6 @@
                   <input
                     v-model.number="item.quantity"
                     type="number"
-                    min="1"
                     class="w-20 px-2 py-1 border border-slate-300 rounded text-xs text-center"
                   />
                   <button
