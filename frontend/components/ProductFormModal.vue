@@ -18,18 +18,46 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Gambar Produk</label>
-          <div class="flex items-center gap-3">
+          <div
+            @dragover.prevent="isDragging = true"
+            @dragleave.prevent="isDragging = false"
+            @drop.prevent="handleDrop"
+            @click="fileInputRef?.click()"
+            :class="[
+              'border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition',
+              isDragging
+                ? 'border-indigo-500 bg-indigo-50/70'
+                : 'border-slate-300 hover:border-indigo-400 hover:bg-slate-50',
+            ]"
+          >
             <input
+              ref="fileInputRef"
               type="file"
               accept="image/jpeg,image/png,image/webp,image/gif"
               @change="handleFileUpload"
-              class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+              class="hidden"
             />
-            <span v-if="uploading" class="text-xs text-indigo-600 whitespace-nowrap">Mengunggah...</span>
-          </div>
-          <div v-if="form.imageUrl" class="mt-2 flex items-center gap-2">
-            <img :src="resolveImageUrl(form.imageUrl)" alt="Preview" class="h-14 w-14 object-cover rounded-lg border border-slate-200" />
-            <button type="button" @click="form.imageUrl = ''" class="text-xs text-rose-600 hover:underline">Hapus Gambar</button>
+            <div v-if="uploading" class="text-xs font-medium text-indigo-600 py-2">Mengunggah gambar...</div>
+            <div v-else-if="form.imageUrl" class="flex items-center justify-center gap-3">
+              <img :src="resolveImageUrl(form.imageUrl)" alt="Preview" class="h-14 w-14 object-cover rounded-lg border border-slate-200" />
+              <div class="text-left">
+                <p class="text-xs font-medium text-slate-700">Gambar siap digunakan</p>
+                <button
+                  type="button"
+                  @click.stop="form.imageUrl = ''"
+                  class="text-xs text-rose-600 hover:underline mt-0.5"
+                >
+                  Hapus Gambar
+                </button>
+              </div>
+            </div>
+            <div v-else class="space-y-1 py-1">
+              <UploadCloud class="w-6 h-6 text-slate-400 mx-auto" />
+              <p class="text-xs text-slate-600">
+                <span class="font-semibold text-indigo-600">Klik untuk pilih</span> atau drag &amp; drop gambar di sini
+              </p>
+              <p class="text-[11px] text-slate-400">JPG, PNG, WEBP, GIF (maks. 5MB)</p>
+            </div>
           </div>
         </div>
 
@@ -123,6 +151,8 @@
 </template>
 
 <script setup lang="ts">
+import { UploadCloud } from 'lucide-vue-next';
+
 const props = defineProps<{
   show: boolean;
   editingId: string | null;
@@ -136,6 +166,8 @@ const config = useRuntimeConfig();
 const tokenCookie = useCookie<string | null>('auth_token');
 const { showAlert } = useDialog();
 const uploading = ref(false);
+const isDragging = ref(false);
+const fileInputRef = ref<HTMLInputElement | null>(null);
 
 const resolveImageUrl = (url: string) => {
   if (!url) return '';
@@ -152,11 +184,7 @@ const parseRupiahInput = (val: string) => {
   return digits ? Number(digits) : 0;
 };
 
-const handleFileUpload = async (e: Event) => {
-  const target = e.target as HTMLInputElement;
-  const file = target.files?.[0];
-  if (!file) return;
-
+const uploadFile = async (file: File) => {
   uploading.value = true;
   try {
     const formData = new FormData();
@@ -171,7 +199,21 @@ const handleFileUpload = async (e: Event) => {
     await showAlert(err?.data?.message || 'Gagal mengunggah gambar', 'Error');
   } finally {
     uploading.value = false;
-    target.value = '';
   }
+};
+
+const handleFileUpload = async (e: Event) => {
+  const target = e.target as HTMLInputElement;
+  const file = target.files?.[0];
+  if (!file) return;
+  await uploadFile(file);
+  target.value = '';
+};
+
+const handleDrop = async (e: DragEvent) => {
+  isDragging.value = false;
+  const file = e.dataTransfer?.files?.[0];
+  if (!file) return;
+  await uploadFile(file);
 };
 </script>
