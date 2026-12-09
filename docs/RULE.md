@@ -35,3 +35,14 @@ Dokumen ini berisi aturan wajib penulisan kode (*coding rules*) untuk seluruh de
 ## Aturan Git & Branching
 - **Wajib Branch Baru**: Setiap kali membuat fitur baru, perbaikan bug, refactoring, atau perubahan lainnya, **wajib membuat branch baru** dari `main` (misalnya `feat/nama-fitur`, `fix/nama-perbaikan`, atau `chore/nama-tugas`).
 - **Dilarang Push Langsung ke `main`**: Jangan pernah melakukan commit atau `git push` langsung ke branch `main`. Semua perubahan harus melalui branch terpisah terlebih dahulu sebelum digabungkan ke `main`.
+
+
+---
+
+## Aturan Sinkronisasi Dokumentasi (Wajib)
+- **Sebelum Mulai Coding (Pre-flight)**: Wajib membaca dokumen terkait di `docs/` (`PRD.md`, `ARCHITECTURE.md`, `SCHEMA.md`, `SECURITY.md`, dan `RULE.md`) sebelum menambah fitur atau mengubah kode.
+- **Setelah Selesai Coding (Post-flight)**: Sebelum commit/PR, wajib memperbarui dokumen yang terdampak agar tetap 100% selaras dengan kode:
+  - Perubahan tabel, kolom, relasi, atau index → update `docs/SCHEMA.md`
+  - Perubahan endpoint, modul, atau tech stack → update `docs/ARCHITECTURE.md`
+  - Perubahan fitur atau alur bisnis → update `docs/PRD.md`
+  - Perubahan autentikasi, RBAC, validasi, atau keamanan → update `docs/SECURITY.md`
