@@ -243,6 +243,7 @@ import { formatRp } from '~/utils/pricing';
 const config = useRuntimeConfig();
 const tokenCookie = useCookie<string | null>('auth_token');
 const userCookie = useCookie<{ username: string; role: string } | null>('auth_user');
+const { showConfirm, showAlert } = useDialog();
 const authHeaders = computed(() => (tokenCookie.value ? { Authorization: `Bearer ${tokenCookie.value}` } : {}));
 
 const filters = ref({
@@ -298,14 +299,14 @@ const saveEditOrder = async () => {
     editingOrder.value = null;
     await refresh();
   } catch (err: any) {
-    alert(err?.data?.message || 'Gagal mengupdate transaksi');
+    await showAlert(err?.data?.message || 'Gagal mengupdate transaksi', 'Error');
   } finally {
     savingEdit.value = false;
   }
 };
 
 const deleteOrder = async (id: string) => {
-  if (!confirm('Yakin ingin menghapus transaksi ini? Stok produk akan dikembalikan.')) return;
+  if (!(await showConfirm('Yakin ingin menghapus transaksi ini? Stok produk akan dikembalikan.', 'Hapus Transaksi'))) return;
   try {
     await $fetch(`${config.public.apiBase}/api/orders/${id}`, {
       method: 'DELETE',
@@ -313,7 +314,7 @@ const deleteOrder = async (id: string) => {
     });
     await refresh();
   } catch (err: any) {
-    alert(err?.data?.message || 'Gagal menghapus transaksi');
+    await showAlert(err?.data?.message || 'Gagal menghapus transaksi', 'Error');
   }
 };
 </script>

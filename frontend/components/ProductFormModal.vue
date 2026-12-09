@@ -106,6 +106,7 @@ defineEmits(['close', 'save', 'add-variant']);
 
 const config = useRuntimeConfig();
 const tokenCookie = useCookie<string | null>('auth_token');
+const { showAlert } = useDialog();
 const uploading = ref(false);
 
 const resolveImageUrl = (url: string) => {
@@ -129,7 +130,7 @@ const handleFileUpload = async (e: Event) => {
     });
     props.form.imageUrl = res.url;
   } catch (err: any) {
-    alert(err?.data?.message || 'Gagal mengunggah gambar');
+    await showAlert(err?.data?.message || 'Gagal mengunggah gambar', 'Error');
   } finally {
     uploading.value = false;
     target.value = '';
