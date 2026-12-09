@@ -61,7 +61,16 @@
               </div>
               <div>
                 <label class="text-[11px] text-slate-500">Harga (Rp)</label>
-                <input v-model.number="v.price" type="number" min="0" class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs" />
+                <div class="relative">
+                  <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">Rp</span>
+                  <input
+                    :value="formatRupiahInput(v.price)"
+                    @input="(e: any) => (v.price = parseRupiahInput(e.target.value))"
+                    type="text"
+                    inputmode="numeric"
+                    class="w-full pl-7 pr-2 py-1.5 border border-slate-300 rounded text-xs"
+                  />
+                </div>
               </div>
               <div>
                 <label class="text-[11px] text-slate-500">Tipe Diskon</label>
@@ -72,8 +81,27 @@
                 </select>
               </div>
               <div>
-                <label class="text-[11px] text-slate-500">Nilai Diskon</label>
-                <input v-model.number="v.discountValue" type="number" min="0" class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs" />
+                <label class="text-[11px] text-slate-500">
+                  {{ v.discountType === 'PERCENTAGE' ? 'Nilai Diskon (%)' : 'Nilai Diskon (Rp)' }}
+                </label>
+                <div v-if="v.discountType !== 'PERCENTAGE'" class="relative">
+                  <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">Rp</span>
+                  <input
+                    :value="formatRupiahInput(v.discountValue)"
+                    @input="(e: any) => (v.discountValue = parseRupiahInput(e.target.value))"
+                    type="text"
+                    inputmode="numeric"
+                    class="w-full pl-7 pr-2 py-1.5 border border-slate-300 rounded text-xs"
+                  />
+                </div>
+                <input
+                  v-else
+                  v-model.number="v.discountValue"
+                  type="number"
+                  min="0"
+                  max="100"
+                  class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs"
+                />
               </div>
             </div>
             <button v-if="form.variants.length > 1" @click="form.variants.splice(idx, 1)" class="text-xs text-rose-600 hover:underline">
@@ -112,6 +140,16 @@ const uploading = ref(false);
 const resolveImageUrl = (url: string) => {
   if (!url) return '';
   return url.startsWith('http') ? url : `${config.public.apiBase}${url}`;
+};
+
+const formatRupiahInput = (val: number | string) => {
+  const num = Number(val) || 0;
+  return new Intl.NumberFormat('id-ID').format(num);
+};
+
+const parseRupiahInput = (val: string) => {
+  const digits = val.replace(/\D/g, '');
+  return digits ? Number(digits) : 0;
 };
 
 const handleFileUpload = async (e: Event) => {
