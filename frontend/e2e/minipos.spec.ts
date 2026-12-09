@@ -108,6 +108,15 @@ test.describe('MiniPOS E2E Suite (Positive & Negative)', () => {
     const uniqueSku = `E2E-${Date.now().toString().slice(-5)}`;
     const modal = page.locator('div.fixed.inset-0').last();
     await modal.locator('input[type="text"]').first().fill(`Produk E2E ${uniqueSku}`);
+    await modal.locator('input[type="file"]').setInputFiles({
+      name: 'test-e2e.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        'base64',
+      ),
+    });
+    await expect(modal.getByText('Gambar siap digunakan')).toBeVisible();
     await modal.getByPlaceholder('Scan / ketik kode').first().fill(`BC-${uniqueSku}`);
     await modal.getByRole('button', { name: '+ Tambah Varian' }).click();
     await modal.getByRole('button', { name: 'Hapus Varian' }).last().click();
@@ -160,6 +169,16 @@ test.describe('MiniPOS E2E Suite (Positive & Negative)', () => {
     await page.getByRole('button', { name: 'Hapus' }).first().click();
     await expect(page.getByText('Yakin ingin menghapus sesi opname DRAFT ini?')).toBeVisible();
     await page.getByRole('button', { name: 'Ya, Lanjutkan' }).click();
+
+    // Create another session & Finalize
+    await page.getByRole('button', { name: '+ Buat Sesi Opname Baru' }).click();
+    await expect(page.getByText('DRAFT').first()).toBeVisible();
+    await page.getByRole('button', { name: /Finalize/i }).first().click();
+    await expect(page.getByText(/Yakin finalize/i)).toBeVisible();
+    await page.getByRole('button', { name: 'Ya, Lanjutkan' }).click();
+    await expect(page.getByText('Stock Opname selesai! Stok sistem telah diperbarui.')).toBeVisible();
+    await page.getByRole('button', { name: 'OK', exact: true }).click();
+    await expect(page.getByText('COMPLETED').first()).toBeVisible();
   });
 
   test('5. Riwayat Transaksi & Log Stok: filters, receipt modal, and logs table', async ({ page }) => {
