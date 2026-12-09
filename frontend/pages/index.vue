@@ -101,17 +101,17 @@
                 </span>
               </td>
               <td class="px-4 py-2.5 font-semibold text-slate-900">
-                {{ formatRp(activeVariant(product)?.finalPrice || 0) }}
+                {{ formatRp(selectedVariant(product)?.finalPrice || 0) }}
               </td>
               <td class="px-4 py-2.5 text-xs">
-                <span :class="(activeVariant(product)?.stock || 0) > 0 ? 'text-emerald-600 font-medium' : 'text-rose-600 font-medium'">
-                  {{ activeVariant(product)?.stock || 0 }}
+                <span :class="(selectedVariant(product)?.stock || 0) > 0 ? 'text-emerald-600 font-medium' : 'text-rose-600 font-medium'">
+                  {{ selectedVariant(product)?.stock || 0 }}
                 </span>
               </td>
               <td class="px-4 py-2.5 text-right">
                 <button
-                  @click="addToCart(product)"
-                  :disabled="!activeVariant(product) || activeVariant(product).stock <= 0"
+                  @click="onAddToCart(product, selectedVariant(product))"
+                  :disabled="!selectedVariant(product) || selectedVariant(product).stock <= 0"
                   class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
                   + Keranjang
