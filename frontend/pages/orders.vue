@@ -4,9 +4,10 @@
       <template #actions>
         <button
           @click="refresh()"
-          class="px-3 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-50"
+          class="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-50"
         >
-          Refresh
+          <RefreshCw class="w-3.5 h-3.5" />
+          <span>Refresh</span>
         </button>
       </template>
     </PageHeader>
@@ -71,14 +72,17 @@
               {{ formatRp(Number(order.totalAmount)) }}
             </td>
             <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
-              <button @click="receiptOrder = order" class="text-xs font-semibold text-indigo-600 hover:underline">
-                Cetak Struk
+              <button @click="receiptOrder = order" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline">
+                <Printer class="w-3.5 h-3.5" />
+                <span>Cetak Struk</span>
               </button>
-              <button @click="openEditOrder(order)" class="text-xs font-semibold text-amber-600 hover:underline">
-                Edit
+              <button @click="openEditOrder(order)" class="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 hover:underline">
+                <Pencil class="w-3.5 h-3.5" />
+                <span>Edit</span>
               </button>
-              <button @click="deleteOrder(order.id)" class="text-xs font-semibold text-rose-600 hover:underline">
-                Hapus
+              <button @click="deleteOrder(order.id)" class="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:underline">
+                <Trash2 class="w-3.5 h-3.5" />
+                <span>Hapus</span>
               </button>
             </td>
           </tr>
@@ -156,6 +160,7 @@
 </template>
 
 <script setup lang="ts">
+import { RefreshCw, Printer, Pencil, Trash2 } from 'lucide-vue-next';
 import { formatRp } from '~/utils/pricing';
 
 const config = useRuntimeConfig();

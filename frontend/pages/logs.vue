@@ -4,9 +4,10 @@
       <template #actions>
         <button
           @click="refresh()"
-          class="px-3 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-50"
+          class="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-50"
         >
-          Refresh
+          <RefreshCw class="w-3.5 h-3.5" />
+          <span>Refresh</span>
         </button>
       </template>
     </PageHeader>
@@ -90,6 +91,8 @@
 </template>
 
 <script setup lang="ts">
+import { RefreshCw } from 'lucide-vue-next';
+
 const config = useRuntimeConfig();
 const tokenCookie = useCookie<string | null>('auth_token');
 const authHeaders = computed(() => (tokenCookie.value ? { Authorization: `Bearer ${tokenCookie.value}` } : {}));
