@@ -103,11 +103,19 @@ test.describe('MiniPOS E2E Suite (Positive & Negative)', () => {
     await page.goto('/products');
     await expect(page.getByRole('heading', { name: 'Kelola Produk' })).toBeVisible();
 
-    // Create product with 2nd variant
+    // Negative: empty Nama Produk & SKU -> inline error below inputs
     await page.getByRole('button', { name: /Tambah Produk/i }).click();
     const uniqueSku = `E2E-${Date.now().toString().slice(-5)}`;
     const modal = page.locator('div.fixed.inset-0').last();
+    await modal.locator('input[type="text"]').first().fill('');
+    await modal.locator('input[type="text"]').nth(1).fill('');
+    await modal.getByRole('button', { name: 'Simpan Produk' }).click();
+    await expect(modal.getByText('Nama Produk wajib diisi.')).toBeVisible();
+    await expect(modal.getByText('SKU wajib diisi.')).toBeVisible();
+
+    // Positive: fill & upload image & add/remove variant
     await modal.locator('input[type="text"]').first().fill(`Produk E2E ${uniqueSku}`);
+    await modal.locator('input[type="text"]').nth(1).fill(`SKU-${uniqueSku}`);
     await modal.locator('input[type="file"]').setInputFiles({
       name: 'test-e2e.png',
       mimeType: 'image/png',
