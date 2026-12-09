@@ -47,3 +47,4 @@ Dokumen ini berisi aturan wajib penulisan kode (*coding rules*) untuk seluruh de
   - Perubahan fitur atau alur bisnis → update `docs/PRD.md`
   - Perubahan autentikasi, RBAC, validasi, atau keamanan → update `docs/SECURITY.md`
 - **Minimal Test Coverage 95% (FE & BE)**: Setiap ada penambahan fitur atau perubahan kode, wajib menjalankan pengecekan coverage (`npx vitest run --coverage`) di **Frontend** dan **Backend**, dengan target minimal **95%** sebelum commit/push.
+- **Konsistensi UI Berbasis Komponen**: Untuk mewujudkan tampilan yang konsisten, setiap elemen UI yang digunakan berulang (seperti modal, dialog konfirmasi, input form, tombol, tabel, kartu, atau struk) **wajib dibuat per komponen** yang reusable di `frontend/components/` dan menggunakan styling global/utility yang seragam.
