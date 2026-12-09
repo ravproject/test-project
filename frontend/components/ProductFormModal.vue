@@ -1,7 +1,8 @@
 <template>
   <Teleport to="body">
     <div v-if="show" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden shadow-xl flex flex-col">
+      <div class="overflow-y-auto p-6 space-y-4">
       <div class="flex justify-between items-center border-b border-slate-100 pb-3">
         <h2 class="text-lg font-bold">{{ editingId ? 'Edit Produk' : 'Tambah Produk Baru' }}</h2>
         <button @click="$emit('close')" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
@@ -154,6 +155,7 @@
         <button @click="$emit('save')" :disabled="saving || uploading" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg disabled:bg-slate-400">
           {{ saving ? 'Menyimpan...' : 'Simpan Produk' }}
         </button>
+      </div>
       </div>
     </div>
   </div>
