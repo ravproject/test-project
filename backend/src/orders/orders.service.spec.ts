@@ -100,7 +100,9 @@ describe('OrdersService', () => {
       startDate: '2026-12-01',
       endDate: '2026-12-09',
     });
-    expect(prisma.order.findMany).toHaveBeenCalledTimes(1);
+    await service.findAll({ startDate: '2026-12-01' });
+    await service.findAll({ endDate: '2026-12-09' });
+    expect(prisma.order.findMany).toHaveBeenCalledTimes(3);
   });
 
   it('update restores old stock, deducts new stock, and updates order', async () => {

@@ -44,6 +44,7 @@ describe('StockOpnameService', () => {
     prisma.stockOpname.create.mockResolvedValue({ id: 'op2', status: 'DRAFT' });
 
     const res = await service.create({
+      opnameDate: '2026-12-09',
       items: [{ variantId: 'v1', physicalStock: 8, notes: 'Rusak 2' }],
     });
 
@@ -121,6 +122,9 @@ describe('StockOpnameService', () => {
     prisma.stockOpname.update.mockResolvedValue({ id: 'op1', status: 'DRAFT' });
     const res = await service.update('op1', { opnameDate: '2026-12-09' });
     expect(res.id).toBe('op1');
+
+    prisma.stockOpname.findUnique.mockResolvedValueOnce({ id: 'op1', status: 'DRAFT', opnameDate: new Date() });
+    await service.update('op1', {});
   });
 
   it('remove deletes DRAFT opname and throws on missing/COMPLETED', async () => {
