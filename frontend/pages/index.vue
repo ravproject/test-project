@@ -337,14 +337,7 @@ const handleBarcodeScan = () => {
         message.value = `Stok ${product.name} (${match.sku}) habis`;
         isError.value = true;
       } else {
-        cart.value = addItemToCart(cart.value, {
-          variantId: match.id,
-          productName: product.name,
-          variantName: match.name,
-          sku: match.sku,
-          finalPrice: match.finalPrice,
-          stock: match.stock,
-        });
+        onAddToCart(product, match);
         message.value = `${product.name} ditambahkan ke keranjang`;
         isError.value = false;
       }
