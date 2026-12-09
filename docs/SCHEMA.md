@@ -16,6 +16,16 @@ erDiagram
     STOCK_OPNAMES ||--|{ STOCK_OPNAME_ITEMS : contains
     PRODUCT_VARIANTS ||--o{ STOCK_OPNAME_ITEMS : audited_in
 
+    USERS {
+        uuid id PK
+        string username UK
+        string password_hash
+        string role "ADMIN | STAFF"
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+
     PRODUCTS {
         uuid id PK
         string name
