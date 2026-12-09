@@ -49,7 +49,7 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100">
-          <tr v-for="order in orders" :key="order.id" class="hover:bg-slate-50">
+          <tr v-for="order in paginatedOrders" :key="order.id" class="hover:bg-slate-50">
             <td class="px-4 py-3 font-mono text-xs font-semibold text-slate-900">
               {{ order.orderNumber }}
             </td>
@@ -97,6 +97,12 @@
           </tr>
         </tbody>
       </table>
+      <TablePagination
+        :page="orderPage"
+        :total-pages="orderTotalPages"
+        :total="orders.length"
+        @change="(p: number) => (orderPage = p)"
+      />
     </div>
 
     <ReceiptModal :order="receiptOrder" :cashier-name="userCookie?.username" @close="receiptOrder = null" />
@@ -192,6 +198,16 @@ const { data, pending, refresh } = await useFetch<any[]>(() => `${config.public.
 });
 
 const orders = computed(() => data.value || []);
+const orderPage = ref(1);
+const orderLimit = 10;
+const orderTotalPages = computed(() => Math.max(1, Math.ceil(orders.value.length / orderLimit)));
+const paginatedOrders = computed(() => {
+  const start = (orderPage.value - 1) * orderLimit;
+  return orders.value.slice(start, start + orderLimit);
+});
+watch(filters, () => {
+  orderPage.value = 1;
+}, { deep: true });
 const receiptOrder = ref<any>(null);
 const editingOrder = ref<any>(null);
 const savingEdit = ref(false);

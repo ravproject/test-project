@@ -90,6 +90,12 @@
           </tr>
         </tbody>
       </table>
+      <TablePagination
+        :page="meta.page"
+        :total-pages="meta.totalPages"
+        :total="meta.total"
+        @change="(p: number) => (filters.page = p)"
+      />
     </div>
   </div>
 </template>
@@ -106,7 +112,16 @@ const filters = ref({
   type: '',
   startDate: '',
   endDate: '',
+  page: 1,
+  limit: 20,
 });
+
+watch(
+  () => [filters.value.search, filters.value.type, filters.value.startDate, filters.value.endDate],
+  () => {
+    filters.value.page = 1;
+  },
+);
 
 const { data, pending, refresh } = await useFetch<any>(() => `${config.public.apiBase}/api/stock-movements`, {
   headers: authHeaders,
@@ -115,4 +130,5 @@ const { data, pending, refresh } = await useFetch<any>(() => `${config.public.ap
 });
 
 const logs = computed(() => data.value?.data || []);
+const meta = computed(() => data.value?.meta || { page: 1, totalPages: 1, total: 0 });
 </script>

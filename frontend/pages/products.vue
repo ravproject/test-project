@@ -11,6 +11,19 @@
       </template>
     </PageHeader>
 
+    <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row gap-3">
+      <input
+        v-model="filters.search"
+        type="text"
+        placeholder="Cari nama produk, SKU, atau barcode..."
+        class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm"
+      />
+      <select v-model="filters.inStockOnly" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+        <option value="false">Semua Status Stok</option>
+        <option value="true">Hanya Stok Tersedia</option>
+      </select>
+    </div>
+
     <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
       <table class="w-full text-left text-sm">
         <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
@@ -73,6 +86,12 @@
           </tr>
         </tbody>
       </table>
+      <TablePagination
+        :page="meta.page"
+        :total-pages="meta.totalPages"
+        :total="meta.total"
+        @change="(p: number) => (filters.page = p)"
+      />
     </div>
 
     <ProductFormModal
@@ -95,10 +114,27 @@ const config = useRuntimeConfig();
 const tokenCookie = useCookie<string | null>('auth_token');
 const { showConfirm, showAlert } = useDialog();
 const authHeaders = computed(() => (tokenCookie.value ? { Authorization: `Bearer ${tokenCookie.value}` } : {}));
+const filters = ref({
+  search: '',
+  inStockOnly: 'false',
+  page: 1,
+  limit: 10,
+});
+
+watch(
+  () => [filters.value.search, filters.value.inStockOnly],
+  () => {
+    filters.value.page = 1;
+  },
+);
+
 const { data, refresh } = await useFetch<any>(() => `${config.public.apiBase}/api/products`, {
   headers: authHeaders,
+  query: filters,
+  watch: [filters],
 });
 const products = computed(() => data.value?.data || []);
+const meta = computed(() => data.value?.meta || { page: 1, totalPages: 1, total: 0 });
 
 const showModal = ref(false);
 const editingId = ref<string | null>(null);
